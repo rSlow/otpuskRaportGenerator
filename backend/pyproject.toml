@@ -12,3 +12,9 @@ dependencies = [
     "docxtpl>=0.18.0",
     "python-multipart>=0.0.9",
 ]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]

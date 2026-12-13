@@ -103,20 +103,64 @@ class DocumentGenerateRequest(BaseModel):
     full_name: str = ""
 
     # Отпуск
-    vacation_type: str = ""  # main / seniority / irregular
+    vacation_type: str = ""  # main / seniority / irregular (справочно, в бланк идёт subject)
     start_date: date | None = None
-    days: int | None = None
-    end_date: date | None = None  # для документов, где задаётся конец
-    place: str = ""  # место проведения отпуска
+    days: int | None = Field(default=None, ge=1, le=365)
+    end_date: date | None = None  # для основного отпуска пересчитывается на сервере
+    place: str = ""  # место проведения отпуска / страна при выезде за границу
 
-    # Доп. дни на дорогу
-    road_days: int = 0
+    # «Дни на дорогу» — только галочка, количество вписывается в бланк вручную
+    road_days: bool = False
+
+    # Приклеенные выходные/праздничные дни (только основной отпуск сотрудников)
+    glue_days: int = Field(default=0, ge=0, le=10)
+    already_used_glue_days: int = Field(default=0, ge=0, le=10)
+
+    # Перенос отпуска в графике
+    planned_start_date: date | None = None  # дата по графику
+    planned_end_date: date | None = None
+    reason: str = ""  # причина переноса
 
     # Мат. помощь
     material_help: bool = False
 
-    # Приклеенные дни (для основного отпуска)
-    glue_days: int = 0
+    # Произвольные доп. поля: ключи попадают в контекст шаблона как есть
+    extra: dict[str, str] = Field(default_factory=dict)
 
-    # Произвольные доп. поля (для специфичных бланков)
-    extra: dict[str, str] = {}
+
+class DocumentBundleRequest(BaseModel):
+    """Несколько документов одним архивом («скачать всё»)."""
+
+    documents: list[DocumentGenerateRequest] = Field(min_length=1)
+
+
+class DocumentPreviewResponse(BaseModel):
+    """Предпросмотр: текст, вытащенный из сгенерированного .docx."""
+
+    available: bool
+    message: str = ""
+    filename: str = ""
+    paragraphs: list[str] = []
+
+
+class ExtraDocumentInfo(BaseModel):
+    """Галочка, открывающая отдельный бланк."""
+
+    key: str
+    label: str
+    document_type: DocumentType
+
+
+class DocumentInfo(BaseModel):
+    """Описание документа для фронтенда + статус загрузки шаблона."""
+
+    document_type: DocumentType
+    user_type: UserType
+    title: str
+    subject: str = ""
+    template_name: str
+    template_available: bool
+    glue: bool = False
+    road_days: bool = False
+    requires_days: bool = True
+    extras: list[ExtraDocumentInfo] = []

@@ -1,18 +1,105 @@
-"""Публичные эндпоинты: расчёт дней и генерация документов."""
+"""Публичные эндпоинты: справочник шапок, расчёт дней, генерация и предпросмотр."""
 
-from fastapi import APIRouter, Depends, HTTPException
+from __future__ import annotations
+
+from urllib.parse import quote
+
+from fastapi import APIRouter, Depends, HTTPException, Response
+from jinja2 import TemplateError
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Holiday
+from ..documents.generator import (
+    DOCX_MIME,
+    ZIP_MIME,
+    TemplateNotAvailableError,
+    build_bundle,
+    extract_paragraphs,
+    render_document,
+)
+from ..documents.registry import DOCUMENTS, DOCUMENTS_BY_TYPE, validate_payload
+from ..models import Header, Holiday
 from ..schemas import (
+    DocumentBundleRequest,
     DocumentGenerateRequest,
+    DocumentInfo,
+    DocumentPreviewResponse,
+    HeaderOut,
     VacationCalcRequest,
     VacationCalcResponse,
 )
 from ..vacation_logic import calculate_vacation
 
 router = APIRouter(tags=["documents"])
+
+
+def _content_disposition(filename: str) -> str:
+    """RFC 5987: ASCII-имя + UTF-8 имя для корректных кириллических названий."""
+    ascii_name = filename.encode("ascii", "ignore").decode() or "document.docx"
+    return f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(filename)}"
+
+
+def _get_header(payload: DocumentGenerateRequest, db: Session) -> Header:
+    header = db.get(Header, payload.header_id) if payload.header_id else None
+    if header is None:
+        raise HTTPException(400, "Выберите шапку «Кому» — список задаётся в админке")
+    return header
+
+
+def _calc_for(payload: DocumentGenerateRequest, db: Session) -> VacationCalcResponse | None:
+    """Приклеивание дней считается только для основного отпуска сотрудников."""
+    spec = DOCUMENTS_BY_TYPE[payload.document_type]
+    if not spec.glue or payload.start_date is None or not payload.days:
+        return None
+    holidays = {h.date for h in db.query(Holiday).all()}
+    return calculate_vacation(
+        start_date=payload.start_date,
+        days=payload.days,
+        holidays=holidays,
+        already_used_glue_days=payload.already_used_glue_days,
+    )
+
+
+def _render(payload: DocumentGenerateRequest, db: Session) -> tuple[bytes, str]:
+    try:
+        validate_payload(payload)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+    header = _get_header(payload, db)
+    calc = _calc_for(payload, db)
+    try:
+        return render_document(payload, header, calc)
+    except TemplateNotAvailableError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except TemplateError as exc:
+        raise HTTPException(422, f"Ошибка в шаблоне: {exc}") from exc
+
+
+@router.get("/headers", response_model=list[HeaderOut])
+def list_active_headers(db: Session = Depends(get_db)):
+    """Активные шапки «Кому» для формы (публично, без авторизации)."""
+    return db.query(Header).filter(Header.is_active.is_(True)).order_by(Header.id).all()
+
+
+@router.get("/documents", response_model=list[DocumentInfo])
+def list_documents():
+    """Матрица документов и статус загрузки шаблонов (для фронтенда)."""
+    return [
+        DocumentInfo(
+            document_type=spec.document_type,
+            user_type=spec.user_type,
+            title=spec.title,
+            subject=spec.subject,
+            template_name=spec.template_name,
+            template_available=spec.template_available,
+            glue=spec.glue,
+            road_days=spec.road_days,
+            requires_days=spec.requires_days,
+            extras=spec.extra_infos(),
+        )
+        for spec in DOCUMENTS
+    ]
 
 
 @router.post("/calculate", response_model=VacationCalcResponse)
@@ -26,18 +113,64 @@ def calculate(payload: VacationCalcRequest, db: Session = Depends(get_db)):
             holidays=holidays,
             already_used_glue_days=payload.already_used_glue_days,
         )
-    except ValueError as e:
-        raise HTTPException(400, str(e))
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
 
 
 @router.post("/generate")
-def generate_document(payload: DocumentGenerateRequest):
-    """Сгенерировать .docx по шаблону.
-
-    TODO: подключить реальные шаблоны (docxtpl) после получения .docx-файлов.
-    Пока возвращает 501, чтобы фронт мог отработать состояние «не готово».
-    """
-    raise HTTPException(
-        status_code=501,
-        detail="Генерация документов ещё не подключена (ожидаются шаблоны .docx)",
+def generate_document(payload: DocumentGenerateRequest, db: Session = Depends(get_db)):
+    """Сгенерировать один .docx по шаблону."""
+    content, filename = _render(payload, db)
+    return Response(
+        content,
+        media_type=DOCX_MIME,
+        headers={"Content-Disposition": _content_disposition(filename)},
     )
+
+
+@router.post("/preview", response_model=DocumentPreviewResponse)
+def preview_document(payload: DocumentGenerateRequest, db: Session = Depends(get_db)):
+    """Точный предпросмотр: текст из сгенерированного .docx.
+
+    Если шаблона нет — available=false, фронт показывает свой макет.
+    """
+    spec = DOCUMENTS_BY_TYPE[payload.document_type]
+    if not spec.template_available:
+        return DocumentPreviewResponse(
+            available=False,
+            message=f"Шаблон {spec.template_name} ещё не загружен",
+        )
+    try:
+        content, filename = _render(payload, db)
+    except HTTPException as exc:
+        return DocumentPreviewResponse(available=False, message=str(exc.detail))
+    return DocumentPreviewResponse(
+        available=True,
+        filename=filename,
+        paragraphs=extract_paragraphs(content),
+    )
+
+
+@router.post("/generate-bundle")
+def generate_bundle(payload: DocumentBundleRequest, db: Session = Depends(get_db)):
+    """Все выбранные бланки одним zip-архивом."""
+    files: list[tuple[bytes, str]] = []
+    missing: list[str] = []
+
+    for item in payload.documents:
+        try:
+            files.append(_render(item, db))
+        except HTTPException as exc:
+            if exc.status_code != 409:
+                raise
+            missing.append(f"{item.document_type.value}: {exc.detail}")
+
+    if not files:
+        raise HTTPException(409, "Ни один шаблон не загружен. " + " ".join(missing))
+
+    return Response(
+        build_bundle(files, missing),
+        media_type=ZIP_MIME,
+        headers={"Content-Disposition": _content_disposition("otpusk_documents.zip")},
+    )
+
