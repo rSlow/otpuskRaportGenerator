@@ -1,0 +1,192 @@
+import { DOCUMENTS, USER_TYPES } from '../constants';
+import { addDays, formatDateRu } from '../utils';
+import FormExtras from './FormExtras.jsx';
+
+export default function FormPanel({
+  form,
+  onChange,
+  headers,
+  spec,
+  calc,
+  calcError,
+  calcLoading,
+  missing,
+}) {
+  const docs = DOCUMENTS[form.userType] || [];
+
+  function selectUserType(userType) {
+    const first = DOCUMENTS[userType][0];
+    onChange({
+      userType,
+      documentType: first.type,
+      days: first.defaultDays || '',
+      extraChecks: {},
+      place: '',
+      plannedStartDate: '',
+      plannedEndDate: '',
+      reason: '',
+    });
+  }
+
+  function selectDocument(docType) {
+    const next = docs.find((doc) => doc.type === docType);
+    onChange({ documentType: docType, days: next?.defaultDays ?? form.days });
+  }
+
+  const plainEnd =
+    !spec?.glue && form.startDate && form.days
+      ? addDays(form.startDate, Number(form.days) - 1)
+      : '';
+  const finalEnd = calc?.final_end_date || plainEnd;
+
+  return (
+    <section className="panel form-panel">
+      <h2 className="panel__title">Данные документа</h2>
+
+      <div className="segmented">
+        {USER_TYPES.map((type) => (
+          <button
+            type="button"
+            key={type.value}
+            className={`segmented__item ${form.userType === type.value ? 'is-active' : ''}`}
+            onClick={() => selectUserType(type.value)}
+          >
+            <strong>{type.label}</strong>
+            <small>{type.hint}</small>
+          </button>
+        ))}
+      </div>
+
+      <label className="field">
+        <span className="field__label">Шапка «Кому»</span>
+        {headers.length > 0 ? (
+          <select
+            value={form.headerId}
+            onChange={(event) => onChange({ headerId: event.target.value })}
+          >
+            {headers.map((header) => (
+              <option key={header.id} value={header.id}>
+                {[header.position, header.rank, header.full_name].filter(Boolean).join(', ')}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <p className="hint hint--warn">
+            Шапки не заданы — добавьте их в админке (/admin).
+          </p>
+        )}
+      </label>
+
+      <label className="field">
+        <span className="field__label">Согласующий</span>
+        <input
+          type="text"
+          value={form.approver}
+          placeholder="например, заместитель начальника"
+          onChange={(event) => onChange({ approver: event.target.value })}
+        />
+      </label>
+
+      <div className="field-grid">
+        <label className="field">
+          <span className="field__label">Должность</span>
+          <input
+            type="text"
+            value={form.position}
+            placeholder="командир отделения"
+            onChange={(event) => onChange({ position: event.target.value })}
+          />
+        </label>
+        {form.userType === 'employee' && (
+          <label className="field">
+            <span className="field__label">Звание</span>
+            <input
+              type="text"
+              value={form.rank}
+              placeholder="сержант внутренней службы"
+              onChange={(event) => onChange({ rank: event.target.value })}
+            />
+          </label>
+        )}
+      </div>
+
+      <label className="field">
+        <span className="field__label">ФИО заявителя</span>
+        <input
+          type="text"
+          value={form.fullName}
+          placeholder="Иванов Иван Иванович"
+          onChange={(event) => onChange({ fullName: event.target.value })}
+        />
+      </label>
+
+      <div className="field">
+        <span className="field__label">Вид документа</span>
+        <div className="doc-cards">
+          {docs.map((doc) => (
+            <button
+              type="button"
+              key={doc.type}
+              className={`doc-card ${form.documentType === doc.type ? 'is-active' : ''}`}
+              onClick={() => selectDocument(doc.type)}
+            >
+              <span className="doc-card__title">{doc.title}</span>
+              <span className="doc-card__hint">{doc.subtitle}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="field-grid field-grid--3">
+        <label className="field">
+          <span className="field__label">Начало отпуска</span>
+          <input
+            type="date"
+            value={form.startDate}
+            onChange={(event) => onChange({ startDate: event.target.value })}
+          />
+        </label>
+        <label className="field">
+          <span className="field__label">Дней</span>
+          <input
+            type="number"
+            min="1"
+            max="365"
+            value={form.days}
+            placeholder="45"
+            onChange={(event) => onChange({ days: event.target.value })}
+          />
+        </label>
+        <div className="field field--readonly">
+          <span className="field__label">
+            {calc?.glue_days ? 'Конец (с приклеенными)' : 'Конец'}
+          </span>
+          <strong>{finalEnd ? formatDateRu(finalEnd) : '—'}</strong>
+        </div>
+      </div>
+
+      <label className="field">
+        <span className="field__label">
+          Место проведения отпуска
+          {form.extraChecks.abroad ? ' (обязательно для выезда за границу)' : ''}
+        </span>
+        <input
+          type="text"
+          value={form.place}
+          placeholder="г. Сочи / Республика Абхазия"
+          onChange={(event) => onChange({ place: event.target.value })}
+        />
+      </label>
+
+      <FormExtras
+        form={form}
+        onChange={onChange}
+        spec={spec}
+        calc={calc}
+        calcError={calcError}
+        calcLoading={calcLoading}
+        missing={missing}
+      />
+    </section>
+  );
+}
