@@ -1,0 +1,18 @@
+services:
+  backend:
+    build: ./backend
+    container_name: mchs-docs-backend
+    restart: unless-stopped
+    environment:
+      # SQLite в volume: ./data/app.db на хосте
+      DATABASE_PATH: /data/app.db
+      # Шаблоны монтируются с хоста — обновление без пересборки образа
+      TEMPLATES_DIR: /app/templates
+      # В проде фронт и API на одном origin, CORS не нужен
+      DEV_CORS_ORIGINS: ""
+    volumes:
+      - ./data:/data
+      - ./backend/templates:/app/templates:ro
+    ports:
+      # Слушаем только localhost: наружу пускает nginx
+      - "127.0.0.1:8000:8000"
