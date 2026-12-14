@@ -11,6 +11,7 @@ dependencies = [
     "python-docx>=1.1.2",
     "docxtpl>=0.18.0",
     "python-multipart>=0.0.9",
+    "pillow>=13.0.0",
 ]
 
 [dependency-groups]

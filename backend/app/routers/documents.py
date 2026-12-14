@@ -65,7 +65,11 @@ def _calc_for(
 
 
 def _render(
-    payload: DocumentGenerateRequest, db: Session, *, strict: bool = True
+    payload: DocumentGenerateRequest,
+    db: Session,
+    *,
+    strict: bool = True,
+    tab_lines: bool = False,
 ) -> tuple[bytes, str]:
     if strict:
         try:
@@ -82,7 +86,14 @@ def _render(
     holidays = {h.date for h in db.query(Holiday).all()}
     calc = _calc_for(payload, holidays)
     try:
-        return render_document(payload, header, calc, holidays, validate=strict)
+        return render_document(
+            payload,
+            header,
+            calc,
+            holidays,
+            validate=strict,
+            tab_lines=tab_lines,
+        )
     except TemplateNotAvailableError as exc:
         raise HTTPException(409, str(exc)) from exc
     except TemplateError as exc:
@@ -182,7 +193,7 @@ def preview_document_file(payload: DocumentGenerateRequest, db: Session = Depend
     Фронт рендерит этот файл через docx-preview, поэтому сохраняются
     выравнивание, шрифты и отступы бланка.
     """
-    content, filename = _render(payload, db, strict=False)
+    content, filename = _render(payload, db, strict=False, tab_lines=True)
     return Response(
         content,
         media_type=DOCX_MIME,

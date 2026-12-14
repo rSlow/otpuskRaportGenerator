@@ -14,6 +14,7 @@ from jinja2 import ChainableUndefined, Environment
 
 from ..schemas import DocumentGenerateRequest, VacationCalcResponse
 from .context import build_context
+from .preview import tabs_to_lines
 from .registry import DocumentSpec, get_spec, validate_payload
 
 DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -82,10 +83,12 @@ def render_document(
     calc: VacationCalcResponse | None = None,
     holidays: set[date] | None = None,
     validate: bool = True,
+    tab_lines: bool = False,
 ) -> tuple[bytes, str]:
     """Отрендерить один .docx. Возвращает (содержимое, имя файла).
 
     :param validate: False — для живого предпросмотра: рендерим даже с пустыми полями
+    :param tab_lines: True — для предпросмотра: подчёркнутые табы заменяются линиями
     """
     spec = validate_payload(payload) if validate else get_spec(payload.document_type)
     if not spec.template_available:
@@ -96,7 +99,10 @@ def render_document(
 
     buffer = BytesIO()
     template.save(buffer)
-    return buffer.getvalue(), build_filename(spec, payload, calc)
+    content = buffer.getvalue()
+    if tab_lines:
+        content = tabs_to_lines(content)
+    return content, build_filename(spec, payload, calc)
 
 
 def extract_paragraphs(content: bytes) -> list[str]:

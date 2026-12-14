@@ -1,18 +1,59 @@
 """Самодостаточный HTML для сравнения рендера docx-preview.
 
-Открыть в браузере и посмотреть два варианта: experimental ON/OFF.
+Скрипт: рендерит пример документа из текущего шаблона (с линиями вместо
+табов) и собирает samples/preview.html, который открывается в браузере.
+
+Запуск из каталога backend:
+    uv run python scripts/make_preview_html.py
 """
 
 import base64
+import sys
+from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "backend"))
+
+from app.documents.generator import render_document  # noqa: E402
+from app.schemas import DocumentGenerateRequest, DocumentType, UserType  # noqa: E402
+
 BUNDLE = ROOT / "frontend" / "node_modules" / "docx-preview" / "dist" / "docx-preview.min.js"
-DOCX = ROOT / "samples" / "raport_main_новый_пример.docx"
+JSZIP = ROOT / "frontend" / "node_modules" / "jszip" / "dist" / "jszip.min.js"
 OUT = ROOT / "samples" / "preview.html"
+SAMPLE = ROOT / "samples" / "raport_main_новый_пример.docx"
 
 bundle = BUNDLE.read_text(encoding="utf-8").replace("</script", "<\\/script")
-docx_b64 = base64.b64encode(DOCX.read_bytes()).decode("ascii")
+jszip = JSZIP.read_text(encoding="utf-8").replace("</script", "<\\/script")
+
+header = SimpleNamespace(
+    position="Начальнику Санкт-Петербургского университета ГПС МЧС России",
+    rank="генерал-лейтенанту внутренней службы",
+    full_name="Б.В. Гавкалюку",
+)
+payload = DocumentGenerateRequest(
+    document_type=DocumentType.RAPORT_MAIN,
+    user_type=UserType.EMPLOYEE,
+    header_id=1,
+    full_name="Иванов Иван Иванович",
+    position="начальник административного отдела",
+    rank="капитан вн. сл.",
+    start_date=date(2027, 3, 1),
+    days=15,
+    seniority_days=5,
+    service_start_date=date(2015, 1, 1),
+    place="г. Сочи",
+    transport="авиатранспортом",
+    companions="жена – Иванова Альбина Ивановна",
+    approver_position="Врио заместителя начальника университета –",
+    approver_name="С.А. Савченко",
+)
+content, _ = render_document(
+    payload, header, None, set(), validate=False, tab_lines=True
+)
+SAMPLE.write_bytes(content)
+docx_b64 = base64.b64encode(content).decode("ascii")
 
 HTML = """<!doctype html>
 <html lang="ru">
@@ -41,6 +82,7 @@ HTML = """<!doctype html>
 <h2>2. experimental: OFF (как сейчас на сайте)</h2>
 <div class="docx-host" id="host-off"></div>
 
+<script>__JSZIP__</script>
 <script>__BUNDLE__</script>
 <script>
   const b64 = "__DOCX__";
@@ -74,6 +116,10 @@ HTML = """<!doctype html>
 </html>
 """
 
-html = HTML.replace("__BUNDLE__", bundle).replace("__DOCX__", docx_b64)
+html = (
+    HTML.replace("__JSZIP__", jszip)
+    .replace("__BUNDLE__", bundle)
+    .replace("__DOCX__", docx_b64)
+)
 OUT.write_text(html, encoding="utf-8")
 print("saved:", OUT, OUT.stat().st_size, "bytes")
