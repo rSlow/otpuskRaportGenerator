@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from io import BytesIO
+from datetime import date
 from pathlib import Path
 from typing import Iterable
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -79,6 +80,7 @@ def render_document(
     payload: DocumentGenerateRequest,
     header: object,
     calc: VacationCalcResponse | None = None,
+    holidays: set[date] | None = None,
 ) -> tuple[bytes, str]:
     """Отрендерить один .docx. Возвращает (содержимое, имя файла)."""
     spec = validate_payload(payload)
@@ -86,7 +88,7 @@ def render_document(
         raise TemplateNotAvailableError(spec)
 
     template = DocxTemplate(str(spec.template_path))
-    template.render(build_context(payload, header, calc), _jinja_env())
+    template.render(build_context(payload, header, calc, holidays), _jinja_env())
 
     buffer = BytesIO()
     template.save(buffer)

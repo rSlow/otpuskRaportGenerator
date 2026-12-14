@@ -22,6 +22,10 @@ export default function FormPanel({
       days: first.defaultDays || '',
       extraChecks: {},
       place: '',
+      seniorityDays: '',
+      serviceStartDate: '',
+      companions: '',
+      transport: '',
       plannedStartDate: '',
       plannedEndDate: '',
       reason: '',
@@ -177,6 +181,54 @@ export default function FormPanel({
           onChange={(event) => onChange({ place: event.target.value })}
         />
       </label>
+
+      {form.userType === 'employee' && (
+        <div className="glue-box">
+          <div className="box-head">
+            <span>Сведения для рапорта</span>
+            <small>необязательно — пустые строки в бланке не печатаются</small>
+          </div>
+          <div className="field-grid">
+            <label className="field">
+              <span className="field__label">Дней за выслугу</span>
+              <input
+                type="number"
+                min="0"
+                max="100"
+                value={form.seniorityDays}
+                placeholder="0"
+                onChange={(event) => onChange({ seniorityDays: event.target.value })}
+              />
+            </label>
+            <label className="field">
+              <span className="field__label">Стаж службы с</span>
+              <input
+                type="date"
+                value={form.serviceStartDate}
+                onChange={(event) => onChange({ serviceStartDate: event.target.value })}
+              />
+            </label>
+          </div>
+          <label className="field">
+            <span className="field__label">Совместно следуют</span>
+            <input
+              type="text"
+              value={form.companions}
+              placeholder="жена – Иванова Альбина Ивановна"
+              onChange={(event) => onChange({ companions: event.target.value })}
+            />
+          </label>
+          <label className="field">
+            <span className="field__label">Вид транспорта</span>
+            <input
+              type="text"
+              value={form.transport}
+              placeholder="авиатранспортом"
+              onChange={(event) => onChange({ transport: event.target.value })}
+            />
+          </label>
+        </div>
+      )}
 
       <FormExtras
         form={form}

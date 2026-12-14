@@ -46,16 +46,37 @@ def format_period_ru(start: date | None, end: date | None) -> str:
     return f"с {format_date_ru(start)} по {format_date_ru(end)}"
 
 
+def format_short_name(full_name: str) -> str:
+    """«Иванов Иван Иванович» → «И.И. Иванов» (как в подписи бланка)."""
+    parts = full_name.split()
+    if len(parts) >= 3 and parts[1] and parts[2]:
+        return f"{parts[1][0]}.{parts[2][0]}. {parts[0]}"
+    if len(parts) == 2 and parts[1]:
+        return f"{parts[1][0]}. {parts[0]}"
+    return full_name
+
+
+def next_working_day(start: date, holidays: set[date]) -> date:
+    """Первый рабочий день после даты: пропускаем сб/вс и праздники из админки."""
+    current = start + timedelta(days=1)
+    while current.weekday() >= 5 or current in holidays:
+        current += timedelta(days=1)
+    return current
+
+
 def build_context(
     payload: DocumentGenerateRequest,
     header: Any,
     calc: VacationCalcResponse | None = None,
+    holidays: set[date] | None = None,
 ) -> dict[str, Any]:
     """Собрать словарь для подстановки в шаблон.
 
     :param header: объект шапки («Кому») с полями position / rank / full_name
     :param calc: результат расчёта приклеивания дней (только основной отпуск)
+    :param holidays: праздники из админки — для расчёта выхода на службу
     """
+    holidays = holidays or set()
     spec = get_spec(payload.document_type)
 
     start = payload.start_date
@@ -82,6 +103,10 @@ def build_context(
         end_with_glue = end + timedelta(days=glue_days)
 
     days_with_glue = (base_days or 0) + glue_days
+    # «Выход на службу» — первый рабочий день после отпуска
+    return_to_service_date = (
+        next_working_day(end_with_glue, holidays) if end_with_glue is not None else None
+    )
     is_employee = payload.user_type is UserType.EMPLOYEE
 
     context: dict[str, Any] = {
@@ -122,6 +147,13 @@ def build_context(
         "road_days": payload.road_days,
         "material_help": payload.material_help,
 
+        # ---------- доп. сведения основного рапорта ----------
+        "seniority_days": payload.seniority_days,
+        "service_start_date": payload.service_start_date,
+        "service_start_date_ru": format_date_ru(payload.service_start_date),
+        "companions": payload.companions,
+        "transport": payload.transport,
+
         # ---------- перенос отпуска в графике ----------
         "planned_start_date": payload.planned_start_date,
         "planned_end_date": payload.planned_end_date,
@@ -138,6 +170,11 @@ def build_context(
         "planned_period_ru": format_period_ru(
             payload.planned_start_date, payload.planned_end_date
         ),
+
+        # ---------- подпись и кадровая справка ----------
+        "full_name_short": format_short_name(payload.full_name),
+        "return_to_service_date": return_to_service_date,
+        "return_to_service_date_ru": format_date_ru(return_to_service_date),
     }
 
     # Доп. поля из формы доступны и как extra.xxx, и напрямую (если имя не занято)

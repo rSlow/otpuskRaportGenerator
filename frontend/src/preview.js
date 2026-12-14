@@ -60,9 +60,12 @@ export function buildPreview(form, docType, calc, header) {
     const glueNote = calc?.glue_days
       ? `, с приклеиванием ${calc.glue_days} ${pluralDays(calc.glue_days)} выходных и праздничных дней`
       : '';
+    const seniority = Number(form.seniorityDays) > 0
+      ? `, а также дополнительный отпуск за стаж службы в количестве ${form.seniorityDays} календарных дней`
+      : '';
     blocks.push({
       type: 'p',
-      text: `Прошу предоставить мне, ${who}, ${SUBJECTS[docType]} за ${year} год на ${days} ${unit} ${period}${glueNote}.`,
+      text: `Прошу предоставить мне, ${who}, ${SUBJECTS[docType]} за ${year} год на ${days} ${unit} ${period}${glueNote}${seniority}.`,
     });
     if (form.userType === 'employee' && form.roadDays) {
       blocks.push({
@@ -74,6 +77,15 @@ export function buildPreview(form, docType, calc, header) {
     }
     if (form.place) {
       blocks.push({ type: 'p', text: `Место проведения отпуска: ${form.place}.` });
+    }
+    if (form.companions) {
+      blocks.push({ type: 'p', text: `Совместно со мной следуют: ${form.companions}.` });
+    }
+    if (form.transport) {
+      blocks.push({
+        type: 'p',
+        text: `К месту проведения отпуска и обратно следую ${form.transport}.`,
+      });
     }
   } else if (docType === 'raport_abroad') {
     blocks.push({

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -46,12 +47,13 @@ def _get_header(payload: DocumentGenerateRequest, db: Session) -> Header:
     return header
 
 
-def _calc_for(payload: DocumentGenerateRequest, db: Session) -> VacationCalcResponse | None:
+def _calc_for(
+    payload: DocumentGenerateRequest, holidays: set[date]
+) -> VacationCalcResponse | None:
     """Приклеивание дней считается только для основного отпуска сотрудников."""
     spec = DOCUMENTS_BY_TYPE[payload.document_type]
     if not spec.glue or payload.start_date is None or not payload.days:
         return None
-    holidays = {h.date for h in db.query(Holiday).all()}
     return calculate_vacation(
         start_date=payload.start_date,
         days=payload.days,
@@ -67,9 +69,10 @@ def _render(payload: DocumentGenerateRequest, db: Session) -> tuple[bytes, str]:
         raise HTTPException(400, str(exc)) from exc
 
     header = _get_header(payload, db)
-    calc = _calc_for(payload, db)
+    holidays = {h.date for h in db.query(Holiday).all()}
+    calc = _calc_for(payload, holidays)
     try:
-        return render_document(payload, header, calc)
+        return render_document(payload, header, calc, holidays)
     except TemplateNotAvailableError as exc:
         raise HTTPException(409, str(exc)) from exc
     except TemplateError as exc:

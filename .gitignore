@@ -29,3 +29,6 @@ Thumbs.db
 # Данные Docker-развёртывания (SQLite volume)
 data/
 
+# Локальные примеры выгрузки документов
+samples/
+

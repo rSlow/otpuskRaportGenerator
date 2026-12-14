@@ -1,8 +1,14 @@
 from datetime import date
 from types import SimpleNamespace
 
-from app.documents.context import build_context, format_date_ru, format_period_ru
+from app.documents.context import (
+    build_context,
+    format_date_ru,
+    format_period_ru,
+    format_short_name,
+)
 from app.schemas import DocumentGenerateRequest, DocumentType, UserType
+from app.vacation_logic import calculate_vacation
 
 HEADER = SimpleNamespace(position="Начальник", rank="полковник", full_name="Петров П.П.")
 
@@ -45,3 +51,34 @@ def test_context_extra_fields_are_flattened():
     context = build_context(_payload(extra={"unit_number": "12"}), HEADER)
     assert context["unit_number"] == "12"
     assert context["extra"]["unit_number"] == "12"
+
+
+def test_short_name_for_signature():
+    assert format_short_name("Иванов Иван Иванович") == "И.И. Иванов"
+    assert format_short_name("Иванов Иван") == "И. Иванов"
+    assert format_short_name("Иванов") == "Иванов"
+
+
+def test_return_to_service_skips_weekend_and_holidays():
+    holidays = {date(2027, 3, 8)}
+    calc = calculate_vacation(date(2027, 3, 1), 15, holidays, 0)
+    assert calc.final_end_date == date(2027, 3, 20)  # суббота
+
+    context = build_context(_payload(), HEADER, calc, holidays)
+    # 21.03 — воскресенье, значит на службу 22.03 (понедельник)
+    assert context["return_to_service_date"] == date(2027, 3, 22)
+    assert context["return_to_service_date_ru"] == "«22» марта 2027 г."
+
+
+def test_optional_rapot_details_in_context():
+    payload = _payload(
+        seniority_days=7,
+        service_start_date=date(2015, 1, 1),
+        companions="жена – Иванова Альбина Ивановна",
+        transport="авиатранспортом",
+    )
+    context = build_context(payload, HEADER)
+    assert context["seniority_days"] == 7
+    assert context["service_start_date_ru"] == "«01» января 2015 г."
+    assert context["companions"].startswith("жена")
+    assert context["transport"] == "авиатранспортом"

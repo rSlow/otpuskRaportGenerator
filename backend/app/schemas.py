@@ -109,6 +109,12 @@ class DocumentGenerateRequest(BaseModel):
     end_date: date | None = None  # для основного отпуска пересчитывается на сервере
     place: str = ""  # место проведения отпуска / страна при выезде за границу
 
+    # Доп. сведения для основного рапорта сотрудника (все опциональные)
+    seniority_days: int = Field(default=0, ge=0, le=100)  # доп. отпуск за стаж службы
+    service_start_date: date | None = None  # дата начала службы (стаж)
+    companions: str = ""  # совместно следуют
+    transport: str = ""  # вид транспорта к месту отдыха и обратно
+
     # «Дни на дорогу» — только галочка, количество вписывается в бланк вручную
     road_days: bool = False
 
