@@ -551,6 +551,14 @@ a {
   padding: 0 !important;
 }
 
+/* Браузер не должен расставлять переносы — Word так не делает */
+.docx-host .docx-wrapper,
+.docx-host .docx-wrapper * {
+  hyphens: none !important;
+  -webkit-hyphens: none !important;
+  word-break: normal;
+}
+
 .docx-host .docx-wrapper > .docx-page {
   margin: 0 auto 16px;
   background: #fff;
