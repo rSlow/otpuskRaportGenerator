@@ -139,6 +139,10 @@ class DocumentGenerateRequest(BaseModel):
     # «Дни на дорогу» — только галочка, количество вписывается в бланк вручную
     road_days: bool = False
 
+    # Транспорт: коды avia / rail / auto (можно несколько)
+    transports: list[str] = Field(default_factory=list)
+    transport: str = ""  # свободный текст (старое поле, используется как fallback)
+
     # Что берём: True — «часть основного отпуска», False — «основной отпуск»
     is_part: bool = True
 

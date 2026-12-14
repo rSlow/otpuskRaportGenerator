@@ -5,7 +5,9 @@ from app.documents.context import (
     build_context,
     format_date_ru,
     format_period_ru,
+    format_position,
     format_short_name,
+    format_transport,
     split_position,
 )
 from app.schemas import DocumentGenerateRequest, DocumentType, UserType
@@ -84,6 +86,24 @@ def test_date_parts_for_underlines():
     assert context["service_start_day"] == "01"
     assert context["service_start_month_ru"] == "января"
     assert context["service_start_year_tail"] == "15"
+
+
+def test_transport_variants():
+    assert format_transport(["avia"]) == "авиатранспортом"
+    assert format_transport(["rail"]) == "ж/д транспортом"
+    assert format_transport(["auto"]) == "автотранспортом"
+    assert format_transport(["avia", "rail", "auto"]) == "авиа, ж/д, автотранспортом"
+    assert format_transport(["avia", "rail"]) == "авиа, ж/д транспортом"
+    assert format_transport(["auto", "avia"]) == "авиа, автотранспортом"
+    assert format_transport([], "своим ходом") == "своим ходом"
+
+
+def test_position_gets_unit_suffix():
+    assert format_position("старший инспектор учебного отдела") == (
+        "старший инспектор учебного отдела ДВПСА"
+    )
+    assert format_position("старший инспектор ДВПСА") == "старший инспектор ДВПСА"
+    assert format_position("") == ""
 
 
 def test_split_position_two_lines():

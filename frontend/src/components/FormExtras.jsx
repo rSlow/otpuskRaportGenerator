@@ -7,7 +7,6 @@ export default function FormExtras({
   calc,
   calcError,
   calcLoading,
-  missing,
 }) {
   function toggleExtra(key, checked) {
     onChange({ extraChecks: { ...form.extraChecks, [key]: checked } });
@@ -140,10 +139,6 @@ export default function FormExtras({
             />
           </label>
         </div>
-      )}
-
-      {missing.length > 0 && (
-        <p className="hint hint--warn">Заполните: {missing.join(', ')}.</p>
       )}
     </>
   );

@@ -21,6 +21,8 @@ export default function ApproversPanel({ approvers, loading, onCreate, onDelete 
       <p className="hint">
         Варианты для блока «Мнение непосредственного начальника»: постоянный
         руководитель, врио и т.п. В форме пользователь выбирает нужный вариант.
+        Должность можно разбить на две строки тире — «… – начальник ДВПСА …»:
+        в бланке вторая часть уйдёт на строку с подписью.
       </p>
 
       <form className="admin-form" onSubmit={submit}>

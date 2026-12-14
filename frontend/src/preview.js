@@ -1,12 +1,7 @@
 // Макет-превью документа до подключения реальных шаблонов .docx.
 // Как только шаблон загружен, панель показывает точный текст из /api/preview.
-import {
-  addDays,
-  formatDateRu,
-  formatRange,
-  pluralDays,
-  todayIso,
-} from './utils';
+import { addDays, formatDateRu, formatRange, pluralDays, todayIso } from './utils';
+import { formatPosition, formatTransport } from './constants';
 
 const TITLES = {
   raport_main: 'РАПОРТ',
@@ -44,8 +39,9 @@ export function buildPreview(form, docType, calc, header) {
   blocks.push({ type: 'spacer' });
 
   const who =
-    [form.position, form.rank, form.fullName].filter(Boolean).join(', ') ||
-    'Ф.И.О., должность, звание';
+    [formatPosition(form.position), form.rank, form.fullName]
+      .filter(Boolean)
+      .join(', ') || 'Ф.И.О., должность, звание';
   const year = form.startDate ? form.startDate.slice(0, 4) : '20__';
   const days = form.days || '___';
   const unit = form.userType === 'employee' ? 'суток' : 'календарных дней';
@@ -87,10 +83,11 @@ export function buildPreview(form, docType, calc, header) {
     if (form.companions) {
       blocks.push({ type: 'p', text: `Совместно со мной следуют: ${form.companions}.` });
     }
-    if (form.transport) {
+    const transport = formatTransport(form.transports);
+    if (transport) {
       blocks.push({
         type: 'p',
-        text: `К месту проведения отпуска и обратно следую ${form.transport}.`,
+        text: `К месту проведения отпуска и обратно следую ${transport}.`,
       });
     }
   } else if (docType === 'raport_abroad') {

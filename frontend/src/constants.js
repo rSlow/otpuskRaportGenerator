@@ -78,6 +78,38 @@ export const MAIN_DOC_LABEL = 'Основной документ';
 // Ключ localStorage: форма переживает перезагрузку страницы
 export const FORM_STORAGE_KEY = 'mchs-docs:form:v1';
 
+export const TRANSPORT_OPTIONS = [
+  { code: 'avia', label: 'Авиатранспорт', short: 'авиа' },
+  { code: 'rail', label: 'Ж/д транспорт', short: 'ж/д' },
+  { code: 'auto', label: 'Автотранспорт', short: 'авто' },
+];
+
+const TRANSPORT_SINGLE = {
+  avia: 'авиатранспортом',
+  rail: 'ж/д транспортом',
+  auto: 'автотранспортом',
+};
+
+export function formatTransport(codes) {
+  const selected = TRANSPORT_OPTIONS.filter((option) =>
+    (codes || []).includes(option.code),
+  );
+  if (selected.length === 0) return '';
+  if (selected.length === 1) return TRANSPORT_SINGLE[selected[0].code];
+
+  const words = selected.map((option) => option.short);
+  if (words[words.length - 1] === 'авто') {
+    return `${words.join(', ')}транспортом`;
+  }
+  return `${words.join(', ')} транспортом`;
+}
+
+export function formatPosition(value) {
+  const text = (value || '').trim();
+  if (!text) return '';
+  return /двпса/i.test(text) ? text : `${text} ДВПСА`;
+}
+
 export const EXTRA_DOC_LABELS = {
   raport_abroad: 'Рапорт о выезде за границу',
   raport_reschedule: 'Рапорт о переносе отпуска',
@@ -103,7 +135,7 @@ export function createEmptyForm() {
     seniorityDays: '',
     serviceStartDate: '',
     companions: '',
-    transport: '',
+    transports: [],
     alreadyUsedGlue: '0',
     roadDays: false,
     plannedStartDate: '',

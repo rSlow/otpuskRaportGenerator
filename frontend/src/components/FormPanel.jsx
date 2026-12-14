@@ -1,4 +1,4 @@
-import { DOCUMENTS, USER_TYPES } from '../constants';
+import { DOCUMENTS, TRANSPORT_OPTIONS, USER_TYPES } from '../constants';
 import { addDays, formatDateRu } from '../utils';
 import FormExtras from './FormExtras.jsx';
 
@@ -16,6 +16,30 @@ export default function FormPanel({
 }) {
   const docs = DOCUMENTS[form.userType] || [];
   const showCustomApprover = form.approverId === 'custom' || approvers.length === 0;
+  const transports = Array.isArray(form.transports) ? form.transports : [];
+
+  function selectUserType(userType) {
+    const first = DOCUMENTS[userType][0];
+    onChange({
+      userType,
+      documentType: first.type,
+      days: first.defaultDays || '',
+      extraChecks: {},
+      transports: [],
+      place: '',
+      seniorityDays: '',
+      serviceStartDate: '',
+      companions: '',
+      plannedStartDate: '',
+      plannedEndDate: '',
+      reason: '',
+    });
+  }
+
+  function selectDocument(docType) {
+    const next = docs.find((doc) => doc.type === docType);
+    onChange({ documentType: docType, days: next?.defaultDays ?? form.days });
+  }
 
   function selectApprover(value) {
     if (value === 'custom' || value === '') {
@@ -30,27 +54,11 @@ export default function FormPanel({
     });
   }
 
-  function selectUserType(userType) {
-    const first = DOCUMENTS[userType][0];
-    onChange({
-      userType,
-      documentType: first.type,
-      days: first.defaultDays || '',
-      extraChecks: {},
-      place: '',
-      seniorityDays: '',
-      serviceStartDate: '',
-      companions: '',
-      transport: '',
-      plannedStartDate: '',
-      plannedEndDate: '',
-      reason: '',
-    });
-  }
-
-  function selectDocument(docType) {
-    const next = docs.find((doc) => doc.type === docType);
-    onChange({ documentType: docType, days: next?.defaultDays ?? form.days });
+  function toggleTransport(code) {
+    const next = transports.includes(code)
+      ? transports.filter((item) => item !== code)
+      : [...transports, code];
+    onChange({ transports: next });
   }
 
   const plainEnd =
@@ -102,84 +110,6 @@ export default function FormPanel({
         )}
       </label>
 
-      <label className="field">
-        <span className="field__label">Согласующий (мнение начальника)</span>
-        <select
-          value={form.approverId}
-          onChange={(event) => selectApprover(event.target.value)}
-        >
-          <option value="">— не заполнять —</option>
-          {approvers.map((item) => (
-            <option key={item.id} value={String(item.id)}>
-              {[item.position, item.full_name].filter(Boolean).join(' ')}
-            </option>
-          ))}
-          <option value="custom">Свой вариант…</option>
-        </select>
-      </label>
-
-      {approvers.length === 0 && (
-        <p className="hint hint--warn">
-          Справочник согласующих пуст — добавьте варианты в админке или впишите вручную.
-        </p>
-      )}
-
-      {showCustomApprover && (
-        <div className="field-grid">
-          <label className="field">
-            <span className="field__label">Должность, звание</span>
-            <input
-              type="text"
-              value={form.approverPosition}
-              placeholder="Врио заместителя начальника университета –"
-              onChange={(event) => onChange({ approverPosition: event.target.value })}
-            />
-          </label>
-          <label className="field">
-            <span className="field__label">ФИО согласующего</span>
-            <input
-              type="text"
-              value={form.approverName}
-              placeholder="С.А. Савченко"
-              onChange={(event) => onChange({ approverName: event.target.value })}
-            />
-          </label>
-        </div>
-      )}
-
-      <div className="field-grid">
-        <label className="field">
-          <span className="field__label">Должность</span>
-          <input
-            type="text"
-            value={form.position}
-            placeholder="командир отделения"
-            onChange={(event) => onChange({ position: event.target.value })}
-          />
-        </label>
-        {form.userType === 'employee' && (
-          <label className="field">
-            <span className="field__label">Звание</span>
-            <input
-              type="text"
-              value={form.rank}
-              placeholder="сержант внутренней службы"
-              onChange={(event) => onChange({ rank: event.target.value })}
-            />
-          </label>
-        )}
-      </div>
-
-      <label className="field">
-        <span className="field__label">ФИО заявителя</span>
-        <input
-          type="text"
-          value={form.fullName}
-          placeholder="Иванов Иван Иванович"
-          onChange={(event) => onChange({ fullName: event.target.value })}
-        />
-      </label>
-
       <div className="field">
         <span className="field__label">Вид документа</span>
         <div className="doc-cards">
@@ -225,6 +155,29 @@ export default function FormPanel({
         </div>
       </div>
 
+      <div className="field-grid">
+        <label className="field">
+          <span className="field__label">Дней за выслугу</span>
+          <select
+            value={form.seniorityDays}
+            onChange={(event) => onChange({ seniorityDays: event.target.value })}
+          >
+            <option value="">— не указано —</option>
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="15">15</option>
+          </select>
+        </label>
+        <label className="field">
+          <span className="field__label">Стаж службы с</span>
+          <input
+            type="date"
+            value={form.serviceStartDate}
+            onChange={(event) => onChange({ serviceStartDate: event.target.value })}
+          />
+        </label>
+      </div>
+
       {form.documentType === 'raport_main' && (
         <div className="field">
           <span className="field__label">Что предоставляем</span>
@@ -249,67 +202,6 @@ export default function FormPanel({
         </div>
       )}
 
-      <label className="field">
-        <span className="field__label">
-          Место проведения отпуска
-          {form.extraChecks.abroad ? ' (обязательно для выезда за границу)' : ''}
-        </span>
-        <input
-          type="text"
-          value={form.place}
-          placeholder="г. Сочи / Республика Абхазия"
-          onChange={(event) => onChange({ place: event.target.value })}
-        />
-      </label>
-
-      {form.userType === 'employee' && (
-        <div className="glue-box">
-          <div className="box-head">
-            <span>Сведения для рапорта</span>
-            <small>необязательно — пустые строки в бланке не печатаются</small>
-          </div>
-          <div className="field-grid">
-            <label className="field">
-              <span className="field__label">Дней за выслугу</span>
-              <input
-                type="number"
-                min="0"
-                max="100"
-                value={form.seniorityDays}
-                placeholder="0"
-                onChange={(event) => onChange({ seniorityDays: event.target.value })}
-              />
-            </label>
-            <label className="field">
-              <span className="field__label">Стаж службы с</span>
-              <input
-                type="date"
-                value={form.serviceStartDate}
-                onChange={(event) => onChange({ serviceStartDate: event.target.value })}
-              />
-            </label>
-          </div>
-          <label className="field">
-            <span className="field__label">Совместно следуют</span>
-            <input
-              type="text"
-              value={form.companions}
-              placeholder="жена – Иванова Альбина Ивановна"
-              onChange={(event) => onChange({ companions: event.target.value })}
-            />
-          </label>
-          <label className="field">
-            <span className="field__label">Вид транспорта</span>
-            <input
-              type="text"
-              value={form.transport}
-              placeholder="авиатранспортом"
-              onChange={(event) => onChange({ transport: event.target.value })}
-            />
-          </label>
-        </div>
-      )}
-
       <FormExtras
         form={form}
         onChange={onChange}
@@ -317,8 +209,121 @@ export default function FormPanel({
         calc={calc}
         calcError={calcError}
         calcLoading={calcLoading}
-        missing={missing}
       />
+
+      <label className="field">
+        <span className="field__label">Совместно со мной следует</span>
+        <input
+          type="text"
+          value={form.companions}
+          placeholder="жена – Иванова Альбина Ивановна"
+          onChange={(event) => onChange({ companions: event.target.value })}
+        />
+      </label>
+
+      <label className="field">
+        <span className="field__label">Отпуск буду проводить в</span>
+        <input
+          type="text"
+          value={form.place}
+          placeholder="г. Москва"
+          onChange={(event) => onChange({ place: event.target.value })}
+        />
+      </label>
+
+      <fieldset className="checks">
+        <legend>К месту проведения отпуска и обратно следую</legend>
+        {TRANSPORT_OPTIONS.map((option) => (
+          <label className="check" key={option.code}>
+            <input
+              type="checkbox"
+              checked={transports.includes(option.code)}
+              onChange={() => toggleTransport(option.code)}
+            />
+            <span>{option.label}</span>
+          </label>
+        ))}
+      </fieldset>
+
+      <label className="field">
+        <span className="field__label">Должность</span>
+        <input
+          type="text"
+          value={form.position}
+          placeholder="старший инспектор учебного отдела"
+          onChange={(event) => onChange({ position: event.target.value })}
+        />
+        <span className="hint">«ДВПСА» добавится в бланке автоматически</span>
+      </label>
+
+      <label className="field">
+        <span className="field__label">Звание</span>
+        <input
+          type="text"
+          value={form.rank}
+          placeholder="сержант вн. сл."
+          onChange={(event) => onChange({ rank: event.target.value })}
+        />
+      </label>
+
+      <label className="field">
+        <span className="field__label">ФИО заявителя</span>
+        <input
+          type="text"
+          value={form.fullName}
+          placeholder="Иванов Иван Иванович"
+          onChange={(event) => onChange({ fullName: event.target.value })}
+        />
+      </label>
+
+      <label className="field">
+        <span className="field__label">Согласующий (мнение начальника)</span>
+        <select
+          value={form.approverId}
+          onChange={(event) => selectApprover(event.target.value)}
+        >
+          <option value="">— не заполнять —</option>
+          {approvers.map((item) => (
+            <option key={item.id} value={String(item.id)}>
+              {[item.position, item.full_name].filter(Boolean).join(' ')}
+            </option>
+          ))}
+          <option value="custom">Свой вариант…</option>
+        </select>
+      </label>
+
+      {approvers.length === 0 && (
+        <p className="hint hint--warn">
+          Справочник согласующих пуст — добавьте варианты в админке или впишите вручную.
+        </p>
+      )}
+
+      {showCustomApprover && (
+        <div className="field-grid">
+          <label className="field">
+            <span className="field__label">Должность, звание</span>
+            <input
+              type="text"
+              value={form.approverPosition}
+              placeholder="Врио заместителя начальника университета –"
+              onChange={(event) => onChange({ approverPosition: event.target.value })}
+            />
+          </label>
+          <label className="field">
+            <span className="field__label">ФИО согласующего</span>
+            <input
+              type="text"
+              value={form.approverName}
+              placeholder="С.А. Савченко"
+              onChange={(event) => onChange({ approverName: event.target.value })}
+            />
+          </label>
+        </div>
+      )}
+
+      {missing.length > 0 && (
+        <p className="hint hint--warn">Заполните: {missing.join(', ')}.</p>
+      )}
     </section>
   );
 }

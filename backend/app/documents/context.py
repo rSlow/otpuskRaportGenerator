@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import os
 from datetime import date, timedelta
 from typing import Any
 
@@ -28,6 +29,20 @@ MONTHS_GENITIVE = (
 )
 
 GLUE_LIMIT_PER_YEAR = 10
+# Подразделение, которое дописывается к должности заявителя
+POSITION_SUFFIX = os.getenv("POSITION_SUFFIX", "ДВПСА")
+
+TRANSPORT_SHORT = {
+    "avia": "авиа",
+    "rail": "ж/д",
+    "auto": "авто",
+}
+TRANSPORT_SINGLE = {
+    "avia": "авиатранспортом",
+    "rail": "ж/д транспортом",
+    "auto": "автотранспортом",
+}
+TRANSPORT_ORDER = ("avia", "rail", "auto")
 
 
 def format_date_ru(value: date | None) -> str:
@@ -67,6 +82,30 @@ def split_position(value: str) -> tuple[str, str]:
             return text[:index].strip(), text[index + len(separator) :].strip()
         return text[: index + 1].strip(), text[index + 1 :].strip()
     return text, ""
+
+
+def format_position(value: str) -> str:
+    """Дописать подразделение к должности («… ДВПСА»), если его ещё нет."""
+    text = value.strip()
+    if not text or not POSITION_SUFFIX:
+        return text
+    if POSITION_SUFFIX.lower() in text.lower():
+        return text
+    return f"{text} {POSITION_SUFFIX}"
+
+
+def format_transport(codes: list[str], fallback: str = "") -> str:
+    """Собрать формулировку транспорта: «авиа, ж/д, автотранспортом»."""
+    selected = [code for code in TRANSPORT_ORDER if code in set(codes)]
+    if not selected:
+        return fallback.strip()
+    if len(selected) == 1:
+        return TRANSPORT_SINGLE[selected[0]]
+
+    prefixes = [TRANSPORT_SHORT[code] for code in selected]
+    if prefixes[-1] == "авто":
+        return ", ".join(prefixes) + "транспортом"
+    return ", ".join(prefixes) + " транспортом"
 
 
 def next_working_day(start: date, holidays: set[date]) -> date:
@@ -142,7 +181,7 @@ def build_context(
         "header_full_name": getattr(header, "full_name", ""),
 
         # ---------- заявитель ----------
-        "position": payload.position,
+        "position": format_position(payload.position),
         "rank": payload.rank,
         "full_name": payload.full_name,
         "approver": payload.approver,
@@ -192,7 +231,7 @@ def build_context(
         "service_start_date": payload.service_start_date,
         "service_start_date_ru": format_date_ru(payload.service_start_date),
         "companions": payload.companions,
-        "transport": payload.transport,
+        "transport": format_transport(payload.transports, payload.transport),
 
         # ---------- перенос отпуска в графике ----------
         "planned_start_date": payload.planned_start_date,

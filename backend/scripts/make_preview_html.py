@@ -28,23 +28,26 @@ bundle = BUNDLE.read_text(encoding="utf-8").replace("</script", "<\\/script")
 jszip = JSZIP.read_text(encoding="utf-8").replace("</script", "<\\/script")
 
 header = SimpleNamespace(
-    position="Начальнику Санкт-Петербургского университета ГПС МЧС России",
-    rank="генерал-лейтенанту внутренней службы",
-    full_name="Б.В. Гавкалюку",
+    position=(
+        "Первому заместителю начальника Санкт-Петербургского университета "
+        "ГПС МЧС России"
+    ),
+    rank="генерал-майору внутренней службы",
+    full_name="А.С. Смирнову",
 )
 payload = DocumentGenerateRequest(
     document_type=DocumentType.RAPORT_MAIN,
     user_type=UserType.EMPLOYEE,
     header_id=1,
     full_name="Иванов Иван Иванович",
-    position="начальник административного отдела",
+    position="старший инспектор учебного отдела",
     rank="капитан вн. сл.",
     start_date=date(2027, 3, 1),
     days=15,
-    seniority_days=5,
+    seniority_days=10,
     service_start_date=date(2015, 1, 1),
-    place="г. Сочи",
-    transport="авиатранспортом",
+    place="г. Москва",
+    transports=["rail", "auto"],
     companions="жена – Иванова Альбина Ивановна",
     approver_position=(
         "Врио заместителя начальника университета – "
@@ -81,7 +84,7 @@ HTML = """<!doctype html>
 <body>
 <h1>Предпросмотр рапорта</h1>
 <div class="docx-host" id="host"></div>
-<pre id="dbg" style="background:#fff;font-size:11px;white-space:pre-wrap"></pre>
+<pre id="dbg" hidden style="background:#fff;font-size:11px;white-space:pre-wrap"></pre>
 
 <script>__JSZIP__</script>
 <script>__BUNDLE__</script>
