@@ -219,6 +219,30 @@ export default function FormPanel({
         </div>
       </div>
 
+      {form.documentType === 'raport_main' && (
+        <div className="field">
+          <span className="field__label">Что предоставляем</span>
+          <div className="segmented">
+            <button
+              type="button"
+              className={`segmented__item ${form.isPart ? 'is-active' : ''}`}
+              onClick={() => onChange({ isPart: true })}
+            >
+              <strong>Часть основного отпуска</strong>
+              <small>подчёркивается в бланке</small>
+            </button>
+            <button
+              type="button"
+              className={`segmented__item ${!form.isPart ? 'is-active' : ''}`}
+              onClick={() => onChange({ isPart: false })}
+            >
+              <strong>Основной отпуск</strong>
+              <small>если берёте целиком</small>
+            </button>
+          </div>
+        </div>
+      )}
+
       <label className="field">
         <span className="field__label">
           Место проведения отпуска

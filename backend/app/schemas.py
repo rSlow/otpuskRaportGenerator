@@ -139,6 +139,9 @@ class DocumentGenerateRequest(BaseModel):
     # «Дни на дорогу» — только галочка, количество вписывается в бланк вручную
     road_days: bool = False
 
+    # Что берём: True — «часть основного отпуска», False — «основной отпуск»
+    is_part: bool = True
+
     # Приклеенные выходные/праздничные дни (только основной отпуск сотрудников)
     glue_days: int = Field(default=0, ge=0, le=10)
     already_used_glue_days: int = Field(default=0, ge=0, le=10)

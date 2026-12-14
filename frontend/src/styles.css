@@ -553,10 +553,13 @@ a {
 
 /* Браузер не должен расставлять переносы — Word так не делает */
 .docx-host .docx-wrapper,
-.docx-host .docx-wrapper * {
+.docx-host .docx-wrapper *,
+.docx-host .docx-page,
+.docx-host .docx-page * {
   hyphens: none !important;
   -webkit-hyphens: none !important;
-  word-break: normal;
+  word-break: normal !important;
+  overflow-wrap: normal;
 }
 
 .docx-host .docx-wrapper > .docx-page {

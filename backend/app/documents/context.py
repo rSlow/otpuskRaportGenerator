@@ -147,6 +147,7 @@ def build_context(
         "vacation_year": start.year if start else "",
         "place": payload.place,
         "road_days": payload.road_days,
+        "is_part": payload.is_part,
         "material_help": payload.material_help,
 
         # ---------- доп. сведения основного рапорта ----------

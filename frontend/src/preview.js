@@ -63,9 +63,15 @@ export function buildPreview(form, docType, calc, header) {
     const seniority = Number(form.seniorityDays) > 0
       ? `, а также дополнительный отпуск за стаж службы в количестве ${form.seniorityDays} календарных дней`
       : '';
+    const subject =
+      docType === 'raport_main'
+        ? form.isPart !== false
+          ? 'часть основного отпуска'
+          : 'основной отпуск'
+        : SUBJECTS[docType];
     blocks.push({
       type: 'p',
-      text: `Прошу предоставить мне, ${who}, ${SUBJECTS[docType]} за ${year} год на ${days} ${unit} ${period}${glueNote}${seniority}.`,
+      text: `Прошу предоставить мне, ${who}, ${subject} за ${year} год на ${days} ${unit} ${period}${glueNote}${seniority}.`,
     });
     if (form.userType === 'employee' && form.roadDays) {
       blocks.push({

@@ -70,6 +70,7 @@ export function buildPayload(form, docType, calc) {
     full_name: form.fullName.trim(),
     start_date: form.startDate || null,
     days: form.days === '' ? null : Number(form.days),
+    is_part: form.isPart !== false,
     place: form.place.trim(),
     seniority_days: form.seniorityDays === '' ? 0 : Number(form.seniorityDays),
     service_start_date: form.serviceStartDate || null,
