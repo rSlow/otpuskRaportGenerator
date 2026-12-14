@@ -75,6 +75,9 @@ export const DOCUMENTS = {
 
 export const MAIN_DOC_LABEL = 'Основной документ';
 
+// Ключ localStorage: форма переживает перезагрузку страницы
+export const FORM_STORAGE_KEY = 'mchs-docs:form:v1';
+
 export const EXTRA_DOC_LABELS = {
   raport_abroad: 'Рапорт о выезде за границу',
   raport_reschedule: 'Рапорт о переносе отпуска',

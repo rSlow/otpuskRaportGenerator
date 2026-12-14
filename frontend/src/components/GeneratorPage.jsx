@@ -2,13 +2,41 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { api, saveBlob } from '../api';
-import { DOCUMENTS, createEmptyForm } from '../constants';
+import { DOCUMENTS, FORM_STORAGE_KEY, createEmptyForm } from '../constants';
 import { buildPayload } from '../utils';
 import FormPanel from './FormPanel.jsx';
 import PreviewPanel from './PreviewPanel.jsx';
 
+function loadSavedForm() {
+  try {
+    const raw = window.localStorage.getItem(FORM_STORAGE_KEY);
+    if (!raw) return createEmptyForm();
+
+    const base = createEmptyForm();
+    const parsed = JSON.parse(raw);
+    const userType = parsed.userType in DOCUMENTS ? parsed.userType : base.userType;
+    const documents = DOCUMENTS[userType] || [];
+    const documentType = documents.some((doc) => doc.type === parsed.documentType)
+      ? parsed.documentType
+      : base.documentType;
+
+    return {
+      ...base,
+      ...parsed,
+      userType,
+      documentType,
+      extraChecks:
+        parsed.extraChecks && typeof parsed.extraChecks === 'object'
+          ? parsed.extraChecks
+          : {},
+    };
+  } catch {
+    return createEmptyForm();
+  }
+}
+
 export default function GeneratorPage() {
-  const [form, setForm] = useState(createEmptyForm);
+  const [form, setForm] = useState(loadSavedForm);
   const [headers, setHeaders] = useState([]);
   const [approvers, setApprovers] = useState([]);
   const [docsStatus, setDocsStatus] = useState({});
@@ -23,6 +51,15 @@ export default function GeneratorPage() {
 
   const patchForm = (patch) => setForm((prev) => ({ ...prev, ...patch }));
 
+  // сохраняем введённые данные, чтобы пережить перезагрузку страницы
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(FORM_STORAGE_KEY, JSON.stringify(form));
+    } catch {
+      // приватный режим / переполнение — не мешаем работе формы
+    }
+  }, [form]);
+
   useEffect(() => {
     let alive = true;
 
@@ -31,9 +68,14 @@ export default function GeneratorPage() {
       .then((list) => {
         if (!alive) return;
         setHeaders(list);
-        setForm((prev) =>
-          prev.headerId === '' && list.length > 0 ? { ...prev, headerId: list[0].id } : prev,
-        );
+        setForm((prev) => {
+          const saved = list.some((item) => String(item.id) === String(prev.headerId));
+          if (prev.headerId && saved) return prev;
+          return {
+            ...prev,
+            headerId: list.length > 0 ? String(list[0].id) : '',
+          };
+        });
       })
       .catch((err) => alive && setError(err.message));
 
@@ -50,7 +92,16 @@ export default function GeneratorPage() {
     api
       .getApprovers()
       .then((list) => {
-        if (alive) setApprovers(list);
+        if (!alive) return;
+        setApprovers(list);
+        setForm((prev) => {
+          if (!prev.approverId || prev.approverId === 'custom') return prev;
+          const saved = list.some(
+            (item) => String(item.id) === String(prev.approverId),
+          );
+          if (saved) return prev;
+          return { ...prev, approverId: '', approverPosition: '', approverName: '' };
+        });
       })
       .catch(() => {});
 
@@ -151,6 +202,22 @@ export default function GeneratorPage() {
     };
   }, [activeDoc, docsStatus, form, calc]);
 
+  function resetForm() {
+    if (!window.confirm('Сбросить введённые данные формы?')) return;
+    try {
+      window.localStorage.removeItem(FORM_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    setForm({
+      ...createEmptyForm(),
+      headerId: headers.length > 0 ? String(headers[0].id) : '',
+    });
+    setActiveDoc('raport_main');
+    setCalc(null);
+    setPreview(null);
+  }
+
   async function downloadOne(docType) {
     setBusy(true);
     setError('');
@@ -219,6 +286,7 @@ export default function GeneratorPage() {
         <FormPanel
           form={form}
           onChange={patchForm}
+          onReset={resetForm}
           headers={headers}
           approvers={approvers}
           spec={spec}

@@ -119,6 +119,22 @@ a {
   border-bottom: 1px solid var(--border);
 }
 
+.panel__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel__title-row .panel__title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;

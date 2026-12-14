@@ -5,6 +5,7 @@ import FormExtras from './FormExtras.jsx';
 export default function FormPanel({
   form,
   onChange,
+  onReset,
   headers,
   approvers,
   spec,
@@ -60,7 +61,12 @@ export default function FormPanel({
 
   return (
     <section className="panel form-panel">
-      <h2 className="panel__title">Данные документа</h2>
+      <div className="panel__title-row">
+        <h2 className="panel__title">Данные документа</h2>
+        <button type="button" className="btn btn--small" onClick={onReset}>
+          Сбросить
+        </button>
+      </div>
 
       <div className="segmented">
         {USER_TYPES.map((type) => (

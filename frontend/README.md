@@ -8,7 +8,9 @@ npm run build   # dist/ для раздачи через nginx
 
 Структура:
 
-- `src/components/GeneratorPage.jsx` — состояние формы, расчёт, вкладки, скачивание
+- `src/components/GeneratorPage.jsx` — состояние формы, расчёт, вкладки, скачивание;
+  данные формы сохраняются в `localStorage` и восстанавливаются после перезагрузки
+  (кнопка «Сбросить» очищает)
 - `src/components/FormPanel.jsx` / `FormExtras.jsx` — левая панель формы
 - `src/components/PreviewPanel.jsx` — правая панель с предпросмотром и вкладками
 - `src/components/AdminPage.jsx`, `HolidaysPanel.jsx`, `TemplatesPanel.jsx` — админка
