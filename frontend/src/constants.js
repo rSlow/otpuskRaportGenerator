@@ -14,17 +14,7 @@ export const USER_TYPES = [
 ];
 
 const ABROAD = { key: 'abroad', docType: 'raport_abroad', label: 'Выезд за границу' };
-const RAPORT_RESCHEDULE = {
-  key: 'reschedule',
-  docType: 'raport_reschedule',
-  label: 'Перенос в графике',
-};
 const MATHELP = { key: 'mathelp', docType: 'zayavlenie_mathelp', label: 'Материальная помощь' };
-const ZAYAVLENIE_RESCHEDULE = {
-  key: 'reschedule',
-  docType: 'zayavlenie_reschedule',
-  label: 'Перенос в графике',
-};
 
 export const DOCUMENTS = {
   employee: [
@@ -36,7 +26,7 @@ export const DOCUMENTS = {
       roadDays: true,
       requiresDays: true,
       defaultDays: '45',
-      extras: [ABROAD, RAPORT_RESCHEDULE],
+      extras: [ABROAD],
     },
     {
       type: 'raport_irregular',
@@ -46,7 +36,7 @@ export const DOCUMENTS = {
       roadDays: true,
       requiresDays: true,
       defaultDays: '',
-      extras: [ABROAD, RAPORT_RESCHEDULE],
+      extras: [ABROAD],
     },
   ],
   worker: [
@@ -58,7 +48,7 @@ export const DOCUMENTS = {
       roadDays: false,
       requiresDays: true,
       defaultDays: '',
-      extras: [MATHELP, ZAYAVLENIE_RESCHEDULE],
+      extras: [MATHELP],
     },
     {
       type: 'zayavlenie_unpaid',
@@ -68,7 +58,7 @@ export const DOCUMENTS = {
       roadDays: false,
       requiresDays: true,
       defaultDays: '',
-      extras: [ZAYAVLENIE_RESCHEDULE],
+      extras: [],
     },
   ],
 };

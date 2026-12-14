@@ -6,7 +6,7 @@ import {
   USER_TYPES,
 } from '../constants';
 import { addDays, formatDateRu } from '../utils';
-import FormExtras from './FormExtras.jsx';
+import ExtraDocs from './ExtraDocs.jsx';
 import GlueBox from './GlueBox.jsx';
 
 export default function FormPanel({
@@ -258,6 +258,41 @@ export default function FormPanel({
         />
       )}
 
+      {showRoadDays && (
+        <fieldset className="checks">
+          <legend>Дни на дорогу</legend>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={form.roadDays}
+              onChange={(event) =>
+                onChange({
+                  roadDays: event.target.checked,
+                  roadDaysCount: event.target.checked ? form.roadDaysCount : '',
+                })
+              }
+            />
+            <span>
+              Предоставить дни на дорогу
+              <small>подчёркивается в основном бланке</small>
+            </span>
+          </label>
+          {form.roadDays && (
+            <label className="field">
+              <span className="field__label">Дней на дорогу (2–15)</span>
+              <input
+                type="number"
+                min="2"
+                max="15"
+                value={form.roadDaysCount}
+                placeholder="2"
+                onChange={(event) => onChange({ roadDaysCount: event.target.value })}
+              />
+            </label>
+          )}
+        </fieldset>
+      )}
+
       {showSeniority && (
         <label className="field">
           <span className="field__label">Дней за выслугу</span>
@@ -273,15 +308,6 @@ export default function FormPanel({
         </label>
       )}
 
-      {showMain && (
-        <FormExtras
-          form={form}
-          onChange={onChange}
-          spec={spec}
-          showRoadDays={showRoadDays}
-        />
-      )}
-
       <div className="result-row">
         <div>
           <span className="field__label">Конец отпуска</span>
@@ -289,6 +315,8 @@ export default function FormPanel({
         </div>
         {totalDays > 0 && <span className="hint">Всего: {totalDays} дн.</span>}
       </div>
+
+      <div className="section-divider" />
 
       <label className="field">
         <span className="field__label">Совместно со мной следует</span>
@@ -381,6 +409,8 @@ export default function FormPanel({
         ))}
       </fieldset>
 
+      <div className="section-divider" />
+
       <label className="field">
         <span className="field__label">Должность</span>
         <input
@@ -411,6 +441,8 @@ export default function FormPanel({
           onChange={(event) => onChange({ fullName: event.target.value })}
         />
       </label>
+
+      <div className="section-divider" />
 
       <label className="field">
         <span className="field__label">Согласующий (мнение начальника)</span>
@@ -456,6 +488,8 @@ export default function FormPanel({
           </label>
         </div>
       )}
+
+      <ExtraDocs form={form} onChange={onChange} spec={spec} />
 
       {missing.length > 0 && (
         <p className="hint hint--warn">Заполните: {missing.join(', ')}.</p>
