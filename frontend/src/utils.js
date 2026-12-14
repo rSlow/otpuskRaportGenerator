@@ -71,6 +71,8 @@ export function buildPayload(form, docType, calc) {
     start_date: form.startDate || null,
     days: form.days === '' ? null : Number(form.days),
     is_part: form.isPart !== false,
+    has_main: form.hasMain !== false,
+    has_seniority: Boolean(form.hasSeniority),
     place: form.place.trim(),
     seniority_days: form.seniorityDays === '' ? 0 : Number(form.seniorityDays),
     service_start_date: form.serviceStartDate || null,

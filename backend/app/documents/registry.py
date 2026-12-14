@@ -166,8 +166,19 @@ def validate_payload(payload: DocumentGenerateRequest) -> DocumentSpec:
         raise ValueError("Не указаны ФИО заявителя")
     if spec.requires_dates and payload.start_date is None:
         raise ValueError("Не указана дата начала отпуска")
-    if spec.requires_days and not payload.days:
+
+    if spec.document_type is DocumentType.RAPORT_MAIN:
+        if not payload.has_main and not payload.has_seniority:
+            raise ValueError(
+                "Выберите вид отпуска: основной и/или дополнительный за выслугу"
+            )
+        if payload.has_main and not payload.days:
+            raise ValueError("Не указано количество дней основного отпуска")
+        if payload.has_seniority and not payload.seniority_days:
+            raise ValueError("Не указано количество дней отпуска за выслугу")
+    elif spec.requires_days and not payload.days:
         raise ValueError("Не указано количество дней отпуска")
+
     if spec.requires_place and not payload.place.strip():
         raise ValueError("Не указано место проведения отпуска (страна при выезде за границу)")
     return spec

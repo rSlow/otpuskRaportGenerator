@@ -203,6 +203,8 @@ def build_context(
         "glue_limit_left": glue_limit_left,
         "vacation_year": start.year if start else "",
         "vacation_year_tail": f"{start.year % 100:02d}" if start else "",
+        "has_main": payload.has_main,
+        "has_seniority": payload.has_seniority,
         "start_day": f"{start.day:02d}" if start else "",
         "start_month_ru": MONTHS_GENITIVE[start.month - 1] if start else "",
         "start_year_tail": f"{start.year % 100:02d}" if start else "",

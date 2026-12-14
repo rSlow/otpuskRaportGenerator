@@ -131,6 +131,8 @@ export function createEmptyForm() {
     startDate: '',
     days: '45',
     isPart: true,
+    hasMain: true,
+    hasSeniority: false,
     place: '',
     seniorityDays: '',
     serviceStartDate: '',

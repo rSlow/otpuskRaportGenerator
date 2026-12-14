@@ -116,7 +116,8 @@ export default function GeneratorPage() {
   }, [form.userType, form.documentType]);
 
   useEffect(() => {
-    if (!spec?.glue || !form.startDate || !form.days) {
+    const isMainDoc = form.documentType === 'raport_main';
+    if (!spec?.glue || !form.startDate || !form.days || (isMainDoc && !form.hasMain)) {
       setCalc(null);
       setCalcError('');
       setCalcLoading(false);
@@ -168,10 +169,17 @@ export default function GeneratorPage() {
 
   function missingFor(docType) {
     const items = [];
+    const isMainDoc = docType === 'raport_main';
     if (!form.headerId) items.push('шапка «Кому»');
     if (!form.fullName.trim()) items.push('ФИО');
     if (!form.startDate) items.push('дата начала');
-    if (spec?.requiresDays && !form.days) items.push('количество дней');
+    if (isMainDoc) {
+      if (!form.hasMain && !form.hasSeniority) items.push('вид отпуска');
+      if (form.hasMain && !form.days) items.push('дни основного отпуска');
+      if (form.hasSeniority && !form.seniorityDays) items.push('дни за выслугу');
+    } else if (spec?.requiresDays && !form.days) {
+      items.push('количество дней');
+    }
     if (docType === 'raport_abroad' && !form.place.trim()) items.push('место (страна)');
     return items;
   }

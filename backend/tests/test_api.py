@@ -135,6 +135,21 @@ def test_preview_returns_rendered_text(client, header_id):
     assert "«20» марта 2027 г." in text
 
 
+def test_raport_requires_vacation_category(client, header_id):
+    payload = _base(header_id, has_main=False, has_seniority=False)
+    response = client.post("/api/generate", json=payload)
+    assert response.status_code == 400, response.text
+    assert "вид отпуска" in response.json()["detail"]
+
+
+def test_raport_seniority_only_allowed(client, header_id):
+    payload = _base(
+        header_id, has_main=False, has_seniority=True, seniority_days=10
+    )
+    response = client.post("/api/generate", json=payload)
+    assert response.status_code == 200, response.text
+
+
 def test_preview_tolerates_empty_form(client):
     """Живой предпросмотр рендерит шаблон, даже если поля ещё не заполнены."""
     response = client.post(

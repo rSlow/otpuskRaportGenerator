@@ -145,6 +145,9 @@ class DocumentGenerateRequest(BaseModel):
 
     # Что берём: True — «часть основного отпуска», False — «основной отпуск»
     is_part: bool = True
+    # Какие отпуска включает рапорт: основной и/или дополнительный за выслугу
+    has_main: bool = True
+    has_seniority: bool = False
 
     # Приклеенные выходные/праздничные дни (только основной отпуск сотрудников)
     glue_days: int = Field(default=0, ge=0, le=10)

@@ -17,6 +17,9 @@ export default function FormPanel({
   const docs = DOCUMENTS[form.userType] || [];
   const showCustomApprover = form.approverId === 'custom' || approvers.length === 0;
   const transports = Array.isArray(form.transports) ? form.transports : [];
+  const isMainDoc = form.documentType === 'raport_main';
+  const showMain = !isMainDoc || Boolean(form.hasMain);
+  const showSeniority = isMainDoc && Boolean(form.hasSeniority);
 
   function selectUserType(userType) {
     const first = DOCUMENTS[userType][0];
@@ -24,6 +27,8 @@ export default function FormPanel({
       userType,
       documentType: first.type,
       days: first.defaultDays || '',
+      hasMain: true,
+      hasSeniority: false,
       extraChecks: {},
       transports: [],
       place: '',
@@ -127,7 +132,35 @@ export default function FormPanel({
         </div>
       </div>
 
-      <div className="field-grid field-grid--3">
+      {isMainDoc && (
+        <fieldset className="checks">
+          <legend>Виды отпуска в рапорте</legend>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={Boolean(form.hasMain)}
+              onChange={(event) => onChange({ hasMain: event.target.checked })}
+            />
+            <span>
+              Основной отпуск / часть основного отпуска
+              <small>нажмите, чтобы выбрать часть или полный</small>
+            </span>
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={Boolean(form.hasSeniority)}
+              onChange={(event) => onChange({ hasSeniority: event.target.checked })}
+            />
+            <span>
+              Дополнительный отпуск за выслугу
+              <small>дни за стаж службы</small>
+            </span>
+          </label>
+        </fieldset>
+      )}
+
+      <div className={`field-grid ${showMain ? 'field-grid--3' : ''}`}>
         <label className="field">
           <span className="field__label">Начало отпуска</span>
           <input
@@ -136,26 +169,30 @@ export default function FormPanel({
             onChange={(event) => onChange({ startDate: event.target.value })}
           />
         </label>
-        <label className="field">
-          <span className="field__label">Дней</span>
-          <input
-            type="number"
-            min="1"
-            max="365"
-            value={form.days}
-            placeholder="45"
-            onChange={(event) => onChange({ days: event.target.value })}
-          />
-        </label>
-        <div className="field field--readonly">
-          <span className="field__label">
-            {calc?.glue_days ? 'Конец (с приклеенными)' : 'Конец'}
-          </span>
-          <strong>{finalEnd ? formatDateRu(finalEnd) : '—'}</strong>
-        </div>
+        {showMain && (
+          <label className="field">
+            <span className="field__label">Дней</span>
+            <input
+              type="number"
+              min="1"
+              max="365"
+              value={form.days}
+              placeholder="45"
+              onChange={(event) => onChange({ days: event.target.value })}
+            />
+          </label>
+        )}
+        {showMain && (
+          <div className="field field--readonly">
+            <span className="field__label">
+              {calc?.glue_days ? 'Конец (с приклеенными)' : 'Конец'}
+            </span>
+            <strong>{finalEnd ? formatDateRu(finalEnd) : '—'}</strong>
+          </div>
+        )}
       </div>
 
-      <div className="field-grid">
+      {showSeniority && (
         <label className="field">
           <span className="field__label">Дней за выслугу</span>
           <select
@@ -168,17 +205,9 @@ export default function FormPanel({
             <option value="15">15</option>
           </select>
         </label>
-        <label className="field">
-          <span className="field__label">Стаж службы с</span>
-          <input
-            type="date"
-            value={form.serviceStartDate}
-            onChange={(event) => onChange({ serviceStartDate: event.target.value })}
-          />
-        </label>
-      </div>
+      )}
 
-      {form.documentType === 'raport_main' && (
+      {showMain && (
         <div className="field">
           <span className="field__label">Что предоставляем</span>
           <div className="segmented">
@@ -202,14 +231,16 @@ export default function FormPanel({
         </div>
       )}
 
-      <FormExtras
-        form={form}
-        onChange={onChange}
-        spec={spec}
-        calc={calc}
-        calcError={calcError}
-        calcLoading={calcLoading}
-      />
+      {showMain && (
+        <FormExtras
+          form={form}
+          onChange={onChange}
+          spec={spec}
+          calc={calc}
+          calcError={calcError}
+          calcLoading={calcLoading}
+        />
+      )}
 
       <label className="field">
         <span className="field__label">Совместно со мной следует</span>
@@ -218,6 +249,15 @@ export default function FormPanel({
           value={form.companions}
           placeholder="жена – Иванова Альбина Ивановна"
           onChange={(event) => onChange({ companions: event.target.value })}
+        />
+      </label>
+
+      <label className="field">
+        <span className="field__label">Стаж службы с</span>
+        <input
+          type="date"
+          value={form.serviceStartDate}
+          onChange={(event) => onChange({ serviceStartDate: event.target.value })}
         />
       </label>
 
