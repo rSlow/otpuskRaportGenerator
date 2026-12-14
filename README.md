@@ -18,7 +18,7 @@ backend/
   app/
     main.py               # FastAPI, все роуты под /api
     database.py           # SQLite, путь через DATABASE_PATH
-    models.py             # Header, Holiday
+    models.py             # Header, Holiday, Approver
     schemas.py            # Pydantic-схемы
     vacation_logic.py     # расчёт приклеивания выходных/праздников
     documents/
@@ -34,6 +34,7 @@ frontend/
   src/components/         # GeneratorPage, FormPanel, PreviewPanel, AdminPage
   src/{api,constants,utils,preview}.js
 docs/TEMPLATES.md         # как размечать шаблоны и какие есть переменные
+docs/HANDOFF.md           # состояние проекта, принятые решения, что осталось
 docker-compose.yml
 ```
 
