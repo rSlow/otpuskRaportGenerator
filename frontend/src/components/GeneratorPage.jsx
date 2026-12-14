@@ -186,6 +186,16 @@ export default function GeneratorPage() {
       ) {
         items.push('год рождения');
       }
+      const roadAllowed = form.hasMain && form.isPart !== false;
+      if (
+        roadAllowed &&
+        form.roadDays &&
+        (!form.roadDaysCount ||
+          Number(form.roadDaysCount) < 2 ||
+          Number(form.roadDaysCount) > 15)
+      ) {
+        items.push('дни на дорогу (2–15)');
+      }
     } else if (spec?.requiresDays && !form.days) {
       items.push('количество дней');
     }

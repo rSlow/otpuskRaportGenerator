@@ -250,6 +250,7 @@ def build_context(
         ),
         "place": payload.place,
         "road_days": payload.road_days,
+        "road_days_count": payload.road_days_count or 0,
         "is_part": payload.is_part,
         "material_help": payload.material_help,
 

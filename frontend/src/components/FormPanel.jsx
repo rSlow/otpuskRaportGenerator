@@ -7,6 +7,7 @@ import {
 } from '../constants';
 import { addDays, formatDateRu } from '../utils';
 import FormExtras from './FormExtras.jsx';
+import GlueBox from './GlueBox.jsx';
 
 export default function FormPanel({
   form,
@@ -43,6 +44,8 @@ export default function FormPanel({
       companionType: '',
       companionName: '',
       companionBirthYear: '',
+      roadDays: false,
+      roadDaysCount: '',
       plannedStartDate: '',
       plannedEndDate: '',
       reason: '',
@@ -77,8 +80,12 @@ export default function FormPanel({
   const mainDaysCount = showMain && form.days ? Number(form.days) : 0;
   const seniorityDaysCount =
     showSeniority && form.seniorityDays ? Number(form.seniorityDays) : 0;
+  const showRoadDays = isMainDoc && showMain && Boolean(form.isPart);
+  const roadDaysCount =
+    showRoadDays && form.roadDays ? Number(form.roadDaysCount) || 0 : 0;
   const glueDaysCount = showMain ? calc?.glue_days || 0 : 0;
-  const totalDays = mainDaysCount + seniorityDaysCount + glueDaysCount;
+  const totalDays =
+    mainDaysCount + seniorityDaysCount + glueDaysCount + roadDaysCount;
 
   let endDate = '';
   if (form.startDate) {
@@ -98,6 +105,9 @@ export default function FormPanel({
     } else if (form.days) {
       endDate = addDays(form.startDate, Number(form.days) - 1);
     }
+  }
+  if (endDate && roadDaysCount) {
+    endDate = addDays(endDate, roadDaysCount);
   }
 
   return (
@@ -188,7 +198,33 @@ export default function FormPanel({
         </fieldset>
       )}
 
-      <div className={`field-grid ${showMain ? 'field-grid--3' : ''}`}>
+      {isMainDoc && showMain && (
+        <div className="field">
+          <span className="field__label">Что предоставляем</span>
+          <div className="segmented">
+            <button
+              type="button"
+              className={`segmented__item ${form.isPart ? 'is-active' : ''}`}
+              onClick={() => onChange({ isPart: true })}
+            >
+              <strong>Часть основного отпуска</strong>
+              <small>подчёркивается в бланке</small>
+            </button>
+            <button
+              type="button"
+              className={`segmented__item ${!form.isPart ? 'is-active' : ''}`}
+              onClick={() =>
+                onChange({ isPart: false, roadDays: false, roadDaysCount: '' })
+              }
+            >
+              <strong>Основной отпуск</strong>
+              <small>если берёте целиком</small>
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="field-grid">
         <label className="field">
           <span className="field__label">Начало отпуска</span>
           <input
@@ -210,14 +246,17 @@ export default function FormPanel({
             />
           </label>
         )}
-        <div className="field field--readonly">
-          <span className="field__label">Конец отпуска</span>
-          <strong>{endDate ? formatDateRu(endDate) : '—'}</strong>
-          {totalDays > 0 && (
-            <span className="hint">Всего: {totalDays} дн.</span>
-          )}
-        </div>
       </div>
+
+      {showMain && spec?.glue && (
+        <GlueBox
+          form={form}
+          onChange={onChange}
+          calc={calc}
+          calcError={calcError}
+          calcLoading={calcLoading}
+        />
+      )}
 
       {showSeniority && (
         <label className="field">
@@ -235,39 +274,21 @@ export default function FormPanel({
       )}
 
       {showMain && (
-        <div className="field">
-          <span className="field__label">Что предоставляем</span>
-          <div className="segmented">
-            <button
-              type="button"
-              className={`segmented__item ${form.isPart ? 'is-active' : ''}`}
-              onClick={() => onChange({ isPart: true })}
-            >
-              <strong>Часть основного отпуска</strong>
-              <small>подчёркивается в бланке</small>
-            </button>
-            <button
-              type="button"
-              className={`segmented__item ${!form.isPart ? 'is-active' : ''}`}
-              onClick={() => onChange({ isPart: false })}
-            >
-              <strong>Основной отпуск</strong>
-              <small>если берёте целиком</small>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {showMain && (
         <FormExtras
           form={form}
           onChange={onChange}
           spec={spec}
-          calc={calc}
-          calcError={calcError}
-          calcLoading={calcLoading}
+          showRoadDays={showRoadDays}
         />
       )}
+
+      <div className="result-row">
+        <div>
+          <span className="field__label">Конец отпуска</span>
+          <strong>{endDate ? formatDateRu(endDate) : '—'}</strong>
+        </div>
+        {totalDays > 0 && <span className="hint">Всего: {totalDays} дн.</span>}
+      </div>
 
       <label className="field">
         <span className="field__label">Совместно со мной следует</span>

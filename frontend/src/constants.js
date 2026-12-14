@@ -169,6 +169,7 @@ export function createEmptyForm() {
     transports: [],
     alreadyUsedGlue: '0',
     roadDays: false,
+    roadDaysCount: '',
     plannedStartDate: '',
     plannedEndDate: '',
     reason: '',

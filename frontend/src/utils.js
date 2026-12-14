@@ -58,6 +58,10 @@ export function pluralDays(value) {
 
 /** Тело запроса к /api/generate, /api/preview, /api/generate-bundle. */
 export function buildPayload(form, docType, calc) {
+  const isMainDoc = docType === 'raport_main';
+  const roadAllowed =
+    isMainDoc && form.hasMain !== false && form.isPart !== false;
+  const roadDays = Boolean(form.roadDays) && roadAllowed;
   return {
     document_type: docType,
     user_type: form.userType,
@@ -81,6 +85,8 @@ export function buildPayload(form, docType, calc) {
     companion_name: form.companionName.trim(),
     companion_birth_year:
       form.companionBirthYear === '' ? null : Number(form.companionBirthYear),
+    road_days: roadDays,
+    road_days_count: roadDays ? Number(form.roadDaysCount) || null : null,
     transports: Array.isArray(form.transports) ? form.transports : [],
     transport: '',
     road_days: Boolean(form.roadDays),

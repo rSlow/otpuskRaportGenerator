@@ -140,6 +140,7 @@ class DocumentGenerateRequest(BaseModel):
 
     # «Дни на дорогу» — только галочка, количество вписывается в бланк вручную
     road_days: bool = False
+    road_days_count: int | None = Field(default=None, ge=2, le=15)
 
     # Транспорт: коды avia / rail / auto (можно несколько)
     transports: list[str] = Field(default_factory=list)
