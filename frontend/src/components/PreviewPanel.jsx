@@ -44,6 +44,21 @@ export default function PreviewPanel({
       breakPages: true,
       renderHeaders: true,
       renderFooters: false,
+    }).then(() => {
+      if (!alive) return;
+      // docx-preview ставит min-height: 1em, а браузер считает высоту строки
+      // по шрифту абзаца (12 pt). Для мелких подписей (6 pt) это даёт лишний
+      // отступ — подгоняем размер шрифта абзаца под его содержимое.
+      host.querySelectorAll('p').forEach((paragraph) => {
+        if (!paragraph.textContent.trim()) return;
+        paragraph.style.minHeight = '0';
+        let maxSize = 0;
+        paragraph.querySelectorAll('span').forEach((span) => {
+          const size = parseFloat(getComputedStyle(span).fontSize) || 0;
+          if (size > maxSize) maxSize = size;
+        });
+        if (maxSize > 0) paragraph.style.fontSize = `${maxSize}px`;
+      });
     }).catch(() => {
       if (alive) host.innerHTML = '';
     });

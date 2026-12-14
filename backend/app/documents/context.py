@@ -145,6 +145,25 @@ def build_context(
         "already_used_glue_days": payload.already_used_glue_days,
         "glue_limit_left": glue_limit_left,
         "vacation_year": start.year if start else "",
+        "vacation_year_tail": f"{start.year % 100:02d}" if start else "",
+        "start_day": f"{start.day:02d}" if start else "",
+        "start_month_ru": MONTHS_GENITIVE[start.month - 1] if start else "",
+        "start_year_tail": f"{start.year % 100:02d}" if start else "",
+        "service_start_day": (
+            f"{payload.service_start_date.day:02d}"
+            if payload.service_start_date
+            else ""
+        ),
+        "service_start_month_ru": (
+            MONTHS_GENITIVE[payload.service_start_date.month - 1]
+            if payload.service_start_date
+            else ""
+        ),
+        "service_start_year_tail": (
+            f"{payload.service_start_date.year % 100:02d}"
+            if payload.service_start_date
+            else ""
+        ),
         "place": payload.place,
         "road_days": payload.road_days,
         "is_part": payload.is_part,

@@ -76,11 +76,9 @@ HTML = """<!doctype html>
 </style>
 </head>
 <body>
-<h1>docx-preview: сравнение режимов</h1>
-<h2>1. experimental: ON (табы включены)</h2>
-<div class="docx-host" id="host-on"></div>
-<h2>2. experimental: OFF (как сейчас на сайте)</h2>
-<div class="docx-host" id="host-off"></div>
+<h1>Предпросмотр рапорта</h1>
+<div class="docx-host" id="host"></div>
+<pre id="dbg" style="background:#fff;font-size:11px;white-space:pre-wrap"></pre>
 
 <script>__JSZIP__</script>
 <script>__BUNDLE__</script>
@@ -94,8 +92,8 @@ HTML = """<!doctype html>
       type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     });
   }
-  function render(hostId, experimental) {
-    return docx.renderAsync(toBlob(), document.getElementById(hostId), null, {
+  function render() {
+    return docx.renderAsync(toBlob(), document.getElementById('host'), null, {
       className: 'docx-page',
       inWrapper: true,
       ignoreWidth: false,
@@ -103,11 +101,40 @@ HTML = """<!doctype html>
       breakPages: true,
       renderHeaders: true,
       renderFooters: false,
-      experimental: experimental,
     });
   }
-  Promise.all([render('host-on', true), render('host-off', false)])
-    .then(() => { document.title += ' — готово'; })
+
+  render()
+    .then(() => {
+      const host = document.getElementById('host');
+      host.querySelectorAll('p').forEach((paragraph) => {
+        if (!paragraph.textContent.trim()) return;
+        paragraph.style.minHeight = '0';
+        let maxSize = 0;
+        paragraph.querySelectorAll('span').forEach((span) => {
+          const size = parseFloat(getComputedStyle(span).fontSize) || 0;
+          if (size > maxSize) maxSize = size;
+        });
+        if (maxSize > 0) paragraph.style.fontSize = `${maxSize}px`;
+      });
+
+      const paragraphs = Array.from(host.querySelectorAll('p'));
+      const rows = [];
+      paragraphs.forEach((p, index) => {
+        const text = p.textContent || '';
+        if (!text.trim()) return;
+        const rect = p.getBoundingClientRect();
+        const prev = paragraphs[index - 1];
+        const gap = prev
+          ? Math.round(rect.top - prev.getBoundingClientRect().bottom)
+          : 0;
+        rows.push(
+          `h=${Math.round(rect.height)} gap=${gap} text=${text.slice(0, 40).replace(/\\u00a0/g, '_')}`
+        );
+      });
+      document.getElementById('dbg').textContent = rows.join('\\n');
+      document.title += ' — готово';
+    })
     .catch((error) => {
       document.body.insertAdjacentHTML('afterbegin', '<pre>' + error + '</pre>');
     });

@@ -70,6 +70,21 @@ def test_return_to_service_skips_weekend_and_holidays():
     assert context["return_to_service_date_ru"] == "«22» марта 2027 г."
 
 
+def test_date_parts_for_underlines():
+    payload = _payload(
+        start_date=date(2027, 3, 1),
+        service_start_date=date(2015, 1, 1),
+    )
+    context = build_context(payload, HEADER)
+    assert context["vacation_year_tail"] == "27"
+    assert context["start_day"] == "01"
+    assert context["start_month_ru"] == "марта"
+    assert context["start_year_tail"] == "27"
+    assert context["service_start_day"] == "01"
+    assert context["service_start_month_ru"] == "января"
+    assert context["service_start_year_tail"] == "15"
+
+
 def test_approver_fields_in_context():
     payload = _payload(
         approver_position="Врио заместителя начальника университета –",

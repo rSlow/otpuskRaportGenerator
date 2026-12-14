@@ -20,7 +20,7 @@ from PIL import ImageFont
 NBSP = "\u00a0"
 EMU_PER_POINT = 12700
 LINE_GAP_PT = 4.0  # зазор перед линией
-LINE_SAFETY_PT = 6.0  # запас, чтобы строка не переносилась
+LINE_SAFETY_PT = 14.0  # запас, чтобы строка не переносилась
 FONT_CANDIDATES = (
     r"C:\Windows\Fonts\times.ttf",
     "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
@@ -68,6 +68,20 @@ def _replace_tabs(paragraph) -> None:
     replaced = False
 
     run_list = list(paragraph.runs)
+
+    # хвостовой таб после ФИО рисует лишнюю линию и выталкивает имя —
+    # в предпросмотре убираем его, если в абзаце есть ещё один таб
+    tab_indices = [
+        index
+        for index, run in enumerate(run_list)
+        if run._element.find(qn("w:tab")) is not None
+    ]
+    if len(tab_indices) >= 2:
+        last = tab_indices[-1]
+        if all(not run.text.strip() for run in run_list[last + 1 :]):
+            run_list[last]._element.getparent().remove(run_list[last]._element)
+            run_list.pop(last)
+
     widths = [
         _text_width(run.text, _run_size_pt(run, fallback_size)) for run in run_list
     ]
