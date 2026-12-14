@@ -74,11 +74,31 @@ export default function FormPanel({
     onChange({ transports: next });
   }
 
-  const plainEnd =
-    !spec?.glue && form.startDate && form.days
-      ? addDays(form.startDate, Number(form.days) - 1)
-      : '';
-  const finalEnd = calc?.final_end_date || plainEnd;
+  const mainDaysCount = showMain && form.days ? Number(form.days) : 0;
+  const seniorityDaysCount =
+    showSeniority && form.seniorityDays ? Number(form.seniorityDays) : 0;
+  const glueDaysCount = showMain ? calc?.glue_days || 0 : 0;
+  const totalDays = mainDaysCount + seniorityDaysCount + glueDaysCount;
+
+  let endDate = '';
+  if (form.startDate) {
+    if (isMainDoc) {
+      if (showMain) {
+        const mainEnd =
+          calc?.final_end_date ||
+          (mainDaysCount ? addDays(form.startDate, mainDaysCount - 1) : '');
+        if (mainEnd) {
+          endDate = seniorityDaysCount
+            ? addDays(mainEnd, seniorityDaysCount)
+            : mainEnd;
+        }
+      } else if (seniorityDaysCount) {
+        endDate = addDays(form.startDate, seniorityDaysCount - 1);
+      }
+    } else if (form.days) {
+      endDate = addDays(form.startDate, Number(form.days) - 1);
+    }
+  }
 
   return (
     <section className="panel form-panel">
@@ -179,7 +199,7 @@ export default function FormPanel({
         </label>
         {showMain && (
           <label className="field">
-            <span className="field__label">Дней</span>
+            <span className="field__label">Дней основного</span>
             <input
               type="number"
               min="1"
@@ -190,14 +210,13 @@ export default function FormPanel({
             />
           </label>
         )}
-        {showMain && (
-          <div className="field field--readonly">
-            <span className="field__label">
-              {calc?.glue_days ? 'Конец (с приклеенными)' : 'Конец'}
-            </span>
-            <strong>{finalEnd ? formatDateRu(finalEnd) : '—'}</strong>
-          </div>
-        )}
+        <div className="field field--readonly">
+          <span className="field__label">Конец отпуска</span>
+          <strong>{endDate ? formatDateRu(endDate) : '—'}</strong>
+          {totalDays > 0 && (
+            <span className="hint">Всего: {totalDays} дн.</span>
+          )}
+        </div>
       </div>
 
       {showSeniority && (
@@ -270,18 +289,18 @@ export default function FormPanel({
         </select>
       </label>
 
-      {form.companionType && (
-        <div className="field-grid">
-          <label className="field">
-            <span className="field__label">ФИО родственника</span>
-            <input
-              type="text"
-              value={form.companionName}
-              placeholder="Иванова Альбина Ивановна"
-              onChange={(event) => onChange({ companionName: event.target.value })}
-            />
-          </label>
-          {CHILD_COMPANION_TYPES.includes(form.companionType) && (
+      {form.companionType &&
+        (CHILD_COMPANION_TYPES.includes(form.companionType) ? (
+          <div className="field-grid">
+            <label className="field">
+              <span className="field__label">ФИО родственника</span>
+              <input
+                type="text"
+                value={form.companionName}
+                placeholder="Иванов Дмитрий Иванович"
+                onChange={(event) => onChange({ companionName: event.target.value })}
+              />
+            </label>
             <label className="field">
               <span className="field__label">Год рождения</span>
               <input
@@ -295,9 +314,18 @@ export default function FormPanel({
                 }
               />
             </label>
-          )}
-        </div>
-      )}
+          </div>
+        ) : (
+          <label className="field">
+            <span className="field__label">ФИО родственника</span>
+            <input
+              type="text"
+              value={form.companionName}
+              placeholder="Иванова Альбина Ивановна"
+              onChange={(event) => onChange({ companionName: event.target.value })}
+            />
+          </label>
+        ))}
 
       <label className="field">
         <span className="field__label">Стаж службы с</span>
