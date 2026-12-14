@@ -133,8 +133,10 @@ class DocumentGenerateRequest(BaseModel):
     # Доп. сведения для основного рапорта сотрудника (все опциональные)
     seniority_days: int = Field(default=0, ge=0, le=100)  # доп. отпуск за стаж службы
     service_start_date: date | None = None  # дата начала службы (стаж)
-    companions: str = ""  # совместно следуют
-    transport: str = ""  # вид транспорта к месту отдыха и обратно
+    companions: str = ""  # совместно следуют (старое поле, fallback)
+    companion_type: str = ""  # wife / husband / son / daughter
+    companion_name: str = ""  # ФИО родственника
+    companion_birth_year: int | None = Field(default=None, ge=1900, le=2100)
 
     # «Дни на дорогу» — только галочка, количество вписывается в бланк вручную
     road_days: bool = False

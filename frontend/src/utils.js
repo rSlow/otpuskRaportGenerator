@@ -76,7 +76,11 @@ export function buildPayload(form, docType, calc) {
     place: form.place.trim(),
     seniority_days: form.seniorityDays === '' ? 0 : Number(form.seniorityDays),
     service_start_date: form.serviceStartDate || null,
-    companions: form.companions.trim(),
+    companions: '',
+    companion_type: form.companionType,
+    companion_name: form.companionName.trim(),
+    companion_birth_year:
+      form.companionBirthYear === '' ? null : Number(form.companionBirthYear),
     transports: Array.isArray(form.transports) ? form.transports : [],
     transport: '',
     road_days: Boolean(form.roadDays),

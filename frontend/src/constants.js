@@ -110,6 +110,33 @@ export function formatPosition(value) {
   return /двпса/i.test(text) ? text : `${text} ДВПСА`;
 }
 
+export const COMPANION_OPTIONS = [
+  { code: 'wife', label: 'Жена' },
+  { code: 'husband', label: 'Муж' },
+  { code: 'son', label: 'Сын' },
+  { code: 'daughter', label: 'Дочь' },
+];
+
+export const CHILD_COMPANION_TYPES = ['son', 'daughter'];
+
+const COMPANION_LABELS = {
+  wife: 'жена',
+  husband: 'муж',
+  son: 'сын',
+  daughter: 'дочь',
+};
+
+export function formatCompanion(type, name, birthYear) {
+  const label = COMPANION_LABELS[type];
+  const text = (name || '').trim();
+  if (!label || !text) return '';
+  const suffix =
+    CHILD_COMPANION_TYPES.includes(type) && birthYear
+      ? ` ${birthYear} г.р.`
+      : '';
+  return `${label} - ${text}${suffix}`;
+}
+
 export const EXTRA_DOC_LABELS = {
   raport_abroad: 'Рапорт о выезде за границу',
   raport_reschedule: 'Рапорт о переносе отпуска',
@@ -136,7 +163,9 @@ export function createEmptyForm() {
     place: '',
     seniorityDays: '',
     serviceStartDate: '',
-    companions: '',
+    companionType: '',
+    companionName: '',
+    companionBirthYear: '',
     transports: [],
     alreadyUsedGlue: '0',
     roadDays: false,

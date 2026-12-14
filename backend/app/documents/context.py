@@ -44,6 +44,31 @@ TRANSPORT_SINGLE = {
 }
 TRANSPORT_ORDER = ("avia", "rail", "auto")
 
+COMPANION_LABELS = {
+    "wife": "жена",
+    "husband": "муж",
+    "son": "сын",
+    "daughter": "дочь",
+}
+CHILD_TYPES = {"son", "daughter"}
+
+
+def format_companion(
+    companion_type: str,
+    companion_name: str,
+    birth_year: int | None,
+    fallback: str = "",
+) -> str:
+    """«сын - Иванов Дмитрий Иванович 2013 г.р.» / «жена - Иванова Альбина Ивановна»."""
+    label = COMPANION_LABELS.get(companion_type)
+    name = companion_name.strip()
+    if not label or not name:
+        return fallback.strip()
+    suffix = ""
+    if companion_type in CHILD_TYPES and birth_year:
+        suffix = f" {birth_year} г.р."
+    return f"{label} - {name}{suffix}"
+
 
 def format_date_ru(value: date | None) -> str:
     """Отформатировать дату как «15» марта 2027 г."""
@@ -232,7 +257,12 @@ def build_context(
         "seniority_days": payload.seniority_days,
         "service_start_date": payload.service_start_date,
         "service_start_date_ru": format_date_ru(payload.service_start_date),
-        "companions": payload.companions,
+        "companions": format_companion(
+            payload.companion_type,
+            payload.companion_name,
+            payload.companion_birth_year,
+            payload.companions,
+        ),
         "transport": format_transport(payload.transports, payload.transport),
 
         # ---------- перенос отпуска в графике ----------

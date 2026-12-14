@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 from app.documents.context import (
     build_context,
+    format_companion,
     format_date_ru,
     format_period_ru,
     format_position,
@@ -96,6 +97,18 @@ def test_transport_variants():
     assert format_transport(["avia", "rail"]) == "авиа, ж/д транспортом"
     assert format_transport(["auto", "avia"]) == "авиа, автотранспортом"
     assert format_transport([], "своим ходом") == "своим ходом"
+
+
+def test_companion_formats():
+    assert (
+        format_companion("son", "Иванов Дмитрий Иванович", 2013)
+        == "сын - Иванов Дмитрий Иванович 2013 г.р."
+    )
+    assert (
+        format_companion("wife", "Иванова Альбина Ивановна", None)
+        == "жена - Иванова Альбина Ивановна"
+    )
+    assert format_companion("", "Иванов Иван", None) == ""
 
 
 def test_position_gets_unit_suffix():

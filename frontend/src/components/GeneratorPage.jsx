@@ -177,6 +177,15 @@ export default function GeneratorPage() {
       if (!form.hasMain && !form.hasSeniority) items.push('вид отпуска');
       if (form.hasMain && !form.days) items.push('дни основного отпуска');
       if (form.hasSeniority && !form.seniorityDays) items.push('дни за выслугу');
+      if (form.companionType && !form.companionName.trim()) {
+        items.push('ФИО родственника');
+      }
+      if (
+        ['son', 'daughter'].includes(form.companionType) &&
+        !form.companionBirthYear
+      ) {
+        items.push('год рождения');
+      }
     } else if (spec?.requiresDays && !form.days) {
       items.push('количество дней');
     }

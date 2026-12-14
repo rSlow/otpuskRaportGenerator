@@ -1,4 +1,10 @@
-import { DOCUMENTS, TRANSPORT_OPTIONS, USER_TYPES } from '../constants';
+import {
+  CHILD_COMPANION_TYPES,
+  COMPANION_OPTIONS,
+  DOCUMENTS,
+  TRANSPORT_OPTIONS,
+  USER_TYPES,
+} from '../constants';
 import { addDays, formatDateRu } from '../utils';
 import FormExtras from './FormExtras.jsx';
 
@@ -34,7 +40,9 @@ export default function FormPanel({
       place: '',
       seniorityDays: '',
       serviceStartDate: '',
-      companions: '',
+      companionType: '',
+      companionName: '',
+      companionBirthYear: '',
       plannedStartDate: '',
       plannedEndDate: '',
       reason: '',
@@ -244,13 +252,52 @@ export default function FormPanel({
 
       <label className="field">
         <span className="field__label">Совместно со мной следует</span>
-        <input
-          type="text"
-          value={form.companions}
-          placeholder="жена – Иванова Альбина Ивановна"
-          onChange={(event) => onChange({ companions: event.target.value })}
-        />
+        <select
+          value={form.companionType}
+          onChange={(event) =>
+            onChange({
+              companionType: event.target.value,
+              companionBirthYear: '',
+            })
+          }
+        >
+          <option value="">— не указано —</option>
+          {COMPANION_OPTIONS.map((option) => (
+            <option key={option.code} value={option.code}>
+              {option.label}
+            </option>
+          ))}
+        </select>
       </label>
+
+      {form.companionType && (
+        <div className="field-grid">
+          <label className="field">
+            <span className="field__label">ФИО родственника</span>
+            <input
+              type="text"
+              value={form.companionName}
+              placeholder="Иванова Альбина Ивановна"
+              onChange={(event) => onChange({ companionName: event.target.value })}
+            />
+          </label>
+          {CHILD_COMPANION_TYPES.includes(form.companionType) && (
+            <label className="field">
+              <span className="field__label">Год рождения</span>
+              <input
+                type="number"
+                min="1900"
+                max="2100"
+                value={form.companionBirthYear}
+                placeholder="2013"
+                onChange={(event) =>
+                  onChange({ companionBirthYear: event.target.value })
+                }
+              />
+            </label>
+          )}
+        </div>
+      )}
 
       <label className="field">
         <span className="field__label">Стаж службы с</span>

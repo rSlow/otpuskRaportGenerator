@@ -1,7 +1,7 @@
 // Макет-превью документа до подключения реальных шаблонов .docx.
 // Как только шаблон загружен, панель показывает точный текст из /api/preview.
 import { addDays, formatDateRu, formatRange, pluralDays, todayIso } from './utils';
-import { formatPosition, formatTransport } from './constants';
+import { formatCompanion, formatPosition, formatTransport } from './constants';
 
 const TITLES = {
   raport_main: 'РАПОРТ',
@@ -80,8 +80,13 @@ export function buildPreview(form, docType, calc, header) {
     if (form.place) {
       blocks.push({ type: 'p', text: `Место проведения отпуска: ${form.place}.` });
     }
-    if (form.companions) {
-      blocks.push({ type: 'p', text: `Совместно со мной следуют: ${form.companions}.` });
+    const companion = formatCompanion(
+      form.companionType,
+      form.companionName,
+      form.companionBirthYear,
+    );
+    if (companion) {
+      blocks.push({ type: 'p', text: `Совместно со мной следует: ${companion}.` });
     }
     const transport = formatTransport(form.transports);
     if (transport) {

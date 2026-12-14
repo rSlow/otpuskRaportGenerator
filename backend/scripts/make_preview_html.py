@@ -50,7 +50,9 @@ payload = DocumentGenerateRequest(
     service_start_date=date(2015, 1, 1),
     place="г. Москва",
     transports=["rail", "auto"],
-    companions="жена – Иванова Альбина Ивановна",
+    companion_type="son",
+    companion_name="Иванов Дмитрий Иванович",
+    companion_birth_year=2013,
     approver_position=(
         "Врио заместителя начальника университета – "
         "начальник ДВПСА полковник вн. сл."
