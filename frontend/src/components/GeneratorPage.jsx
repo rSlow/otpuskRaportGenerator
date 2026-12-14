@@ -133,8 +133,10 @@ export default function GeneratorPage() {
         .then((result) => {
           if (alive) setDocPreview({ ...result, docType: activeDoc });
         })
-        .catch(() => {
-          if (alive) setDocPreview(null);
+        .catch((err) => {
+          if (alive) {
+            setDocPreview({ docType: activeDoc, available: false, message: err.message });
+          }
         });
     }, 500);
     return () => {
@@ -231,6 +233,7 @@ export default function GeneratorPage() {
           onDownload={downloadOne}
           onDownloadAll={downloadAll}
           missingFor={missingFor}
+          hasHeaders={headers.length > 0}
         />
       </main>
     </div>

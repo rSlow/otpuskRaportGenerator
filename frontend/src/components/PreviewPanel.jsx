@@ -14,6 +14,7 @@ export default function PreviewPanel({
   onDownload,
   onDownloadAll,
   missingFor,
+  hasHeaders,
 }) {
   const tab = tabs.find((item) => item.docType === activeDoc) || tabs[0];
   const available = docsStatus[tab.docType] !== false;
@@ -113,6 +114,19 @@ export default function PreviewPanel({
         <p className="hint hint--warn">
           Шаблон для этой вкладки ещё не загружен. Положите файл в
           backend/templates — кнопка скачивания включится автоматически.
+        </p>
+      )}
+
+      {!hasHeaders && (
+        <p className="hint hint--warn">
+          Не выбрана шапка «Кому». Добавьте её в админке — без шапки документ
+          не сформируется и точный предпросмотр недоступен.
+        </p>
+      )}
+
+      {available && hasHeaders && docPreview && !docPreview.available && docPreview.message && (
+        <p className="hint hint--warn">
+          Предпросмотр по шаблону недоступен: {docPreview.message}
         </p>
       )}
 
