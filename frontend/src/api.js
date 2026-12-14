@@ -65,6 +65,7 @@ export function saveBlob(blob, filename) {
 export const api = {
   // публичное
   getHeaders: () => request('/headers'),
+  getApprovers: () => request('/approvers'),
   getDocuments: () => request('/documents'),
   calculate: (payload) =>
     request('/calculate', { method: 'POST', body: JSON.stringify(payload) }),
@@ -86,4 +87,11 @@ export const api = {
   createHoliday: (payload) =>
     request('/admin/holidays', { method: 'POST', body: JSON.stringify(payload) }),
   deleteHoliday: (id) => request(`/admin/holidays/${id}`, { method: 'DELETE' }),
+
+  listApprovers: () => request('/admin/approvers'),
+  createApprover: (payload) =>
+    request('/admin/approvers', { method: 'POST', body: JSON.stringify(payload) }),
+  updateApprover: (id, payload) =>
+    request(`/admin/approvers/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteApprover: (id) => request(`/admin/approvers/${id}`, { method: 'DELETE' }),
 };

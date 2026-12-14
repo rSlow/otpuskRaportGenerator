@@ -6,6 +6,7 @@ export default function FormPanel({
   form,
   onChange,
   headers,
+  approvers,
   spec,
   calc,
   calcError,
@@ -13,6 +14,20 @@ export default function FormPanel({
   missing,
 }) {
   const docs = DOCUMENTS[form.userType] || [];
+  const showCustomApprover = form.approverId === 'custom' || approvers.length === 0;
+
+  function selectApprover(value) {
+    if (value === 'custom' || value === '') {
+      onChange({ approverId: value });
+      return;
+    }
+    const found = approvers.find((item) => String(item.id) === value);
+    onChange({
+      approverId: value,
+      approverPosition: found ? found.position : '',
+      approverName: found ? found.full_name : '',
+    });
+  }
 
   function selectUserType(userType) {
     const first = DOCUMENTS[userType][0];
@@ -82,14 +97,49 @@ export default function FormPanel({
       </label>
 
       <label className="field">
-        <span className="field__label">Согласующий</span>
-        <input
-          type="text"
-          value={form.approver}
-          placeholder="например, заместитель начальника"
-          onChange={(event) => onChange({ approver: event.target.value })}
-        />
+        <span className="field__label">Согласующий (мнение начальника)</span>
+        <select
+          value={form.approverId}
+          onChange={(event) => selectApprover(event.target.value)}
+        >
+          <option value="">— не заполнять —</option>
+          {approvers.map((item) => (
+            <option key={item.id} value={String(item.id)}>
+              {[item.position, item.full_name].filter(Boolean).join(' ')}
+            </option>
+          ))}
+          <option value="custom">Свой вариант…</option>
+        </select>
       </label>
+
+      {approvers.length === 0 && (
+        <p className="hint hint--warn">
+          Справочник согласующих пуст — добавьте варианты в админке или впишите вручную.
+        </p>
+      )}
+
+      {showCustomApprover && (
+        <div className="field-grid">
+          <label className="field">
+            <span className="field__label">Должность, звание</span>
+            <input
+              type="text"
+              value={form.approverPosition}
+              placeholder="Врио заместителя начальника университета –"
+              onChange={(event) => onChange({ approverPosition: event.target.value })}
+            />
+          </label>
+          <label className="field">
+            <span className="field__label">ФИО согласующего</span>
+            <input
+              type="text"
+              value={form.approverName}
+              placeholder="С.А. Савченко"
+              onChange={(event) => onChange({ approverName: event.target.value })}
+            />
+          </label>
+        </div>
+      )}
 
       <div className="field-grid">
         <label className="field">

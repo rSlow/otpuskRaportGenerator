@@ -130,6 +130,8 @@ def build_context(
         "rank": payload.rank,
         "full_name": payload.full_name,
         "approver": payload.approver,
+        "approver_position": payload.approver_position,
+        "approver_name": payload.approver_name,
 
         # ---------- отпуск ----------
         "start_date": start,

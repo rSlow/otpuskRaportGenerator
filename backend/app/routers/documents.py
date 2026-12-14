@@ -20,8 +20,9 @@ from ..documents.generator import (
     render_document,
 )
 from ..documents.registry import DOCUMENTS, DOCUMENTS_BY_TYPE, validate_payload
-from ..models import Header, Holiday
+from ..models import Approver, Header, Holiday
 from ..schemas import (
+    ApproverOut,
     DocumentBundleRequest,
     DocumentGenerateRequest,
     DocumentInfo,
@@ -92,6 +93,17 @@ def _render(
 def list_active_headers(db: Session = Depends(get_db)):
     """Активные шапки «Кому» для формы (публично, без авторизации)."""
     return db.query(Header).filter(Header.is_active.is_(True)).order_by(Header.id).all()
+
+
+@router.get("/approvers", response_model=list[ApproverOut])
+def list_active_approvers(db: Session = Depends(get_db)):
+    """Активные согласующие для формы (публично, без авторизации)."""
+    return (
+        db.query(Approver)
+        .filter(Approver.is_active.is_(True))
+        .order_by(Approver.id)
+        .all()
+    )
 
 
 @router.get("/documents", response_model=list[DocumentInfo])

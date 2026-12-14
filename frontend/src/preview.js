@@ -115,7 +115,13 @@ export function buildPreview(form, docType, calc, header) {
   }
 
   blocks.push({ type: 'spacer' });
-  blocks.push({ type: 'sign', text: `Согласовано: ${form.approver || '____________________'}` });
+  const approverText = [form.approverPosition, form.approverName]
+    .filter(Boolean)
+    .join(' ');
+  blocks.push({
+    type: 'sign',
+    text: `Согласовано: ${approverText || '____________________'}`,
+  });
   blocks.push({ type: 'sign', text: `Дата: ${formatDateRu(todayIso())}` });
   blocks.push({
     type: 'sign',

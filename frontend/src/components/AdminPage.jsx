@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { api } from '../api';
+import ApproversPanel from './ApproversPanel.jsx';
 import HolidaysPanel from './HolidaysPanel.jsx';
 import TemplatesPanel from './TemplatesPanel.jsx';
 
@@ -10,6 +11,7 @@ const EMPTY_HEADER = { position: '', rank: '', full_name: '', is_active: true };
 export default function AdminPage() {
   const [headers, setHeaders] = useState([]);
   const [holidays, setHolidays] = useState([]);
+  const [approvers, setApprovers] = useState([]);
   const [documents, setDocuments] = useState([]);
   const [headerForm, setHeaderForm] = useState(EMPTY_HEADER);
   const [editingId, setEditingId] = useState(null);
@@ -20,13 +22,15 @@ export default function AdminPage() {
   async function load() {
     setLoading(true);
     try {
-      const [headerList, holidayList, documentList] = await Promise.all([
+      const [headerList, holidayList, approverList, documentList] = await Promise.all([
         api.listHeaders(),
         api.listHolidays(),
+        api.listApprovers(),
         api.getDocuments(),
       ]);
       setHeaders(headerList);
       setHolidays(holidayList);
+      setApprovers(approverList);
       setDocuments(documentList);
       setError('');
     } catch (err) {
@@ -107,6 +111,31 @@ export default function AdminPage() {
     try {
       await api.deleteHoliday(holiday.id);
       setNotice('Праздник удалён');
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function createApprover(payload) {
+    setError('');
+    try {
+      await api.createApprover(payload);
+      setNotice('Согласующий добавлен');
+      await load();
+      return true;
+    } catch (err) {
+      setError(err.message);
+      return false;
+    }
+  }
+
+  async function removeApprover(approver) {
+    const label = approver.full_name || approver.position || `#${approver.id}`;
+    if (!window.confirm(`Удалить согласующего «${label}»?`)) return;
+    try {
+      await api.deleteApprover(approver.id);
+      setNotice('Согласующий удалён');
       await load();
     } catch (err) {
       setError(err.message);
@@ -253,6 +282,13 @@ export default function AdminPage() {
           loading={loading}
           onCreate={createHoliday}
           onDelete={removeHoliday}
+        />
+
+        <ApproversPanel
+          approvers={approvers}
+          loading={loading}
+          onCreate={createApprover}
+          onDelete={removeApprover}
         />
 
         <TemplatesPanel documents={documents} />

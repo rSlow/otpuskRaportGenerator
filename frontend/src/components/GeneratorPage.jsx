@@ -10,6 +10,7 @@ import PreviewPanel from './PreviewPanel.jsx';
 export default function GeneratorPage() {
   const [form, setForm] = useState(createEmptyForm);
   const [headers, setHeaders] = useState([]);
+  const [approvers, setApprovers] = useState([]);
   const [docsStatus, setDocsStatus] = useState({});
   const [calc, setCalc] = useState(null);
   const [calcError, setCalcError] = useState('');
@@ -43,6 +44,13 @@ export default function GeneratorPage() {
         const status = {};
         for (const item of list) status[item.document_type] = item.template_available;
         setDocsStatus(status);
+      })
+      .catch(() => {});
+
+    api
+      .getApprovers()
+      .then((list) => {
+        if (alive) setApprovers(list);
       })
       .catch(() => {});
 
@@ -212,6 +220,7 @@ export default function GeneratorPage() {
           form={form}
           onChange={patchForm}
           headers={headers}
+          approvers={approvers}
           spec={spec}
           calc={calc}
           calcError={calcError}

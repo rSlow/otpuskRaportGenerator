@@ -52,6 +52,38 @@ def test_duplicate_holiday_rejected(client, holiday):
     assert response.status_code == 400
 
 
+def test_approvers_crud_and_public_list(client):
+    created = client.post(
+        "/api/admin/approvers",
+        json={
+            "position": "Врио заместителя начальника университета –",
+            "full_name": "С.А. Савченко",
+            "is_active": True,
+        },
+    )
+    assert created.status_code == 201, created.text
+    approver = created.json()
+
+    public = client.get("/api/approvers").json()
+    assert any(item["id"] == approver["id"] for item in public)
+
+    updated = client.put(
+        f"/api/admin/approvers/{approver['id']}",
+        json={
+            "position": approver["position"],
+            "full_name": "С.А. Савченко",
+            "is_active": False,
+        },
+    )
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["is_active"] is False
+
+    public_after = client.get("/api/approvers").json()
+    assert all(item["id"] != approver["id"] for item in public_after)
+
+    assert client.delete(f"/api/admin/approvers/{approver['id']}").status_code == 204
+
+
 def test_calculate_glue(client, holiday):
     response = client.post(
         "/api/calculate",

@@ -70,6 +70,16 @@ def test_return_to_service_skips_weekend_and_holidays():
     assert context["return_to_service_date_ru"] == "«22» марта 2027 г."
 
 
+def test_approver_fields_in_context():
+    payload = _payload(
+        approver_position="Врио заместителя начальника университета –",
+        approver_name="С.А. Савченко",
+    )
+    context = build_context(payload, HEADER)
+    assert context["approver_position"].startswith("Врио")
+    assert context["approver_name"] == "С.А. Савченко"
+
+
 def test_optional_rapot_details_in_context():
     payload = _payload(
         seniority_days=7,

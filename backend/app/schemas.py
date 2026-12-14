@@ -41,6 +41,25 @@ class HolidayOut(HolidayBase):
     id: int
 
 
+class ApproverBase(BaseModel):
+    position: str = ""
+    full_name: str = ""
+    is_active: bool = True
+
+
+class ApproverCreate(ApproverBase):
+    pass
+
+
+class ApproverUpdate(ApproverBase):
+    pass
+
+
+class ApproverOut(ApproverBase):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+
+
 # ---------- Расчёт дней ----------
 
 
@@ -94,8 +113,10 @@ class DocumentGenerateRequest(BaseModel):
 
     # Шапка («Кому»)
     header_id: int | None = None
-    # Согласующий (свободный ввод)
+    # Согласующий (свободный ввод или выбор из справочника)
     approver: str = ""
+    approver_position: str = ""  # должность, звание согласующего
+    approver_name: str = ""  # ФИО согласующего
 
     # Данные сотрудника/работника
     position: str = ""

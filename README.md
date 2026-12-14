@@ -67,6 +67,7 @@ npm run dev
 | --- | --- | --- |
 | GET | `/api/health` | проверка живости |
 | GET | `/api/headers` | активные шапки «Кому» для формы |
+| GET | `/api/approvers` | активные согласующие для формы |
 | GET | `/api/documents` | матрица документов + наличие шаблонов |
 | POST | `/api/calculate` | расчёт приклеивания выходных/праздников |
 | POST | `/api/generate` | сгенерировать один `.docx` |
@@ -75,6 +76,7 @@ npm run dev
 | POST | `/api/preview-file` | готовый `.docx` для визуального предпросмотра |
 | GET/POST/PUT/DELETE | `/api/admin/headers` | шапки (basic auth) |
 | GET/POST/DELETE | `/api/admin/holidays` | праздники (basic auth) |
+| GET/POST/PUT/DELETE | `/api/admin/approvers` | согласующие (basic auth) |
 
 Swagger: http://localhost:8000/docs
 
