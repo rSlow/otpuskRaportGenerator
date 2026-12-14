@@ -46,7 +46,10 @@ payload = DocumentGenerateRequest(
     place="г. Сочи",
     transport="авиатранспортом",
     companions="жена – Иванова Альбина Ивановна",
-    approver_position="Врио заместителя начальника университета –",
+    approver_position=(
+        "Врио заместителя начальника университета – "
+        "начальник ДВПСА полковник вн. сл."
+    ),
     approver_name="С.А. Савченко",
 )
 content, _ = render_document(

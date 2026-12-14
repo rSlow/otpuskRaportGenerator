@@ -6,6 +6,7 @@ from app.documents.context import (
     format_date_ru,
     format_period_ru,
     format_short_name,
+    split_position,
 )
 from app.schemas import DocumentGenerateRequest, DocumentType, UserType
 from app.vacation_logic import calculate_vacation
@@ -83,6 +84,16 @@ def test_date_parts_for_underlines():
     assert context["service_start_day"] == "01"
     assert context["service_start_month_ru"] == "января"
     assert context["service_start_year_tail"] == "15"
+
+
+def test_split_position_two_lines():
+    assert split_position(
+        "Врио заместителя начальника университета – начальник ДВПСА полковник вн. сл."
+    ) == (
+        "Врио заместителя начальника университета –",
+        "начальник ДВПСА полковник вн. сл.",
+    )
+    assert split_position("Просто должность") == ("Просто должность", "")
 
 
 def test_approver_fields_in_context():

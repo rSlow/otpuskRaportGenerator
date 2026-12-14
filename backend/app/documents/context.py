@@ -56,6 +56,19 @@ def format_short_name(full_name: str) -> str:
     return full_name
 
 
+def split_position(value: str) -> tuple[str, str]:
+    """Разбить «Должность – продолжение» на две строки бланка."""
+    text = value.strip()
+    for separator in ("–", "—", " - "):
+        index = text.find(separator)
+        if index == -1:
+            continue
+        if separator == " - ":
+            return text[:index].strip(), text[index + len(separator) :].strip()
+        return text[: index + 1].strip(), text[index + 1 :].strip()
+    return text, ""
+
+
 def next_working_day(start: date, holidays: set[date]) -> date:
     """Первый рабочий день после даты: пропускаем сб/вс и праздники из админки."""
     current = start + timedelta(days=1)
@@ -107,6 +120,9 @@ def build_context(
     return_to_service_date = (
         next_working_day(end_with_glue, holidays) if end_with_glue is not None else None
     )
+    approver_position_line1, approver_position_line2 = split_position(
+        payload.approver_position
+    )
     is_employee = payload.user_type is UserType.EMPLOYEE
 
     context: dict[str, Any] = {
@@ -131,6 +147,8 @@ def build_context(
         "full_name": payload.full_name,
         "approver": payload.approver,
         "approver_position": payload.approver_position,
+        "approver_position_line1": approver_position_line1,
+        "approver_position_line2": approver_position_line2,
         "approver_name": payload.approver_name,
 
         # ---------- отпуск ----------
