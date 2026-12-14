@@ -20,7 +20,7 @@ export const DOCUMENTS = {
   employee: [
     {
       type: 'raport_main',
-      title: 'Часть основного отпуска',
+      title: 'Основной отпуск',
       subtitle: '45 суток + дополнительные за выслугу',
       glue: true,
       roadDays: true,

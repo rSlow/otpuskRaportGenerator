@@ -72,7 +72,7 @@ DOCUMENTS: tuple[DocumentSpec, ...] = (
     DocumentSpec(
         document_type=DocumentType.RAPORT_MAIN,
         user_type=UserType.EMPLOYEE,
-        title="Рапорт — часть основного отпуска (+ дополнительные за выслугу)",
+        title="Рапорт — основной отпуск (+ за выслугу)",
         template_name="raport_main.docx",
         subject="часть основного отпуска",
         glue=True,
