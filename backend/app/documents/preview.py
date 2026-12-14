@@ -67,14 +67,21 @@ def _replace_tabs(paragraph) -> None:
     fallback_size = 12.0
     replaced = False
 
-    for run in list(paragraph.runs):
+    run_list = list(paragraph.runs)
+    widths = [
+        _text_width(run.text, _run_size_pt(run, fallback_size)) for run in run_list
+    ]
+
+    for run_index, run in enumerate(run_list):
         if run._element.find(qn("w:tab")) is None:
-            prefix_width += _text_width(run.text, _run_size_pt(run, fallback_size))
+            prefix_width += widths[run_index]
             continue
 
         size_pt = _run_size_pt(run, fallback_size)
         fallback_size = size_pt
         tab_count = len(run._element.findall(qn("w:tab")))
+        # оставляем место под текст, который идёт после линии (например, ФИО)
+        suffix_width = sum(widths[run_index + 1 :])
         anchor_element = run._element
         # табы в наших бланках одиночные; обрабатываем каждый по порядку
         for _ in range(tab_count):
@@ -87,9 +94,12 @@ def _replace_tabs(paragraph) -> None:
             available = (
                 stop / EMU_PER_POINT
                 - prefix_width
+                - suffix_width
                 - LINE_GAP_PT
                 - LINE_SAFETY_PT
             )
+            # 3% запаса на разницу метрик шрифта браузера и Pillow
+            available -= max(0.0, available * 0.03)
             nbsp_width = _text_width(NBSP, size_pt) or size_pt * 0.25
             count = max(3, int(available / nbsp_width))
             prefix_width += count * nbsp_width + LINE_GAP_PT
