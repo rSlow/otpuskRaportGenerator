@@ -15,7 +15,7 @@ export default function GeneratorPage() {
   const [calcError, setCalcError] = useState('');
   const [calcLoading, setCalcLoading] = useState(false);
   const [activeDoc, setActiveDoc] = useState('raport_main');
-  const [docPreview, setDocPreview] = useState(null);
+  const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -123,22 +123,20 @@ export default function GeneratorPage() {
 
   useEffect(() => {
     if (docsStatus[activeDoc] !== true) {
-      setDocPreview(null);
+      setPreview(null);
       return undefined;
     }
     let alive = true;
     const timer = setTimeout(() => {
       api
-        .preview(buildPayload(form, activeDoc, calcFor(activeDoc)))
-        .then((result) => {
-          if (alive) setDocPreview({ ...result, docType: activeDoc });
+        .previewFile(buildPayload(form, activeDoc, calcFor(activeDoc)))
+        .then(({ blob }) => {
+          if (alive) setPreview({ docType: activeDoc, blob, error: '' });
         })
         .catch((err) => {
-          if (alive) {
-            setDocPreview({ docType: activeDoc, available: false, message: err.message });
-          }
+          if (alive) setPreview({ docType: activeDoc, blob: null, error: err.message });
         });
-    }, 500);
+    }, 600);
     return () => {
       alive = false;
       clearTimeout(timer);
@@ -228,7 +226,7 @@ export default function GeneratorPage() {
           calc={calc}
           header={header}
           docsStatus={docsStatus}
-          docPreview={docPreview}
+          preview={preview}
           busy={busy}
           onDownload={downloadOne}
           onDownloadAll={downloadAll}

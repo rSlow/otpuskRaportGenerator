@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
+from types import SimpleNamespace
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -62,17 +63,25 @@ def _calc_for(
     )
 
 
-def _render(payload: DocumentGenerateRequest, db: Session) -> tuple[bytes, str]:
-    try:
-        validate_payload(payload)
-    except ValueError as exc:
-        raise HTTPException(400, str(exc)) from exc
+def _render(
+    payload: DocumentGenerateRequest, db: Session, *, strict: bool = True
+) -> tuple[bytes, str]:
+    if strict:
+        try:
+            validate_payload(payload)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        header: object = _get_header(payload, db)
+    else:
+        # Живой предпросмотр: шапка может быть ещё не выбрана, поля — пустыми
+        header = (
+            db.get(Header, payload.header_id) if payload.header_id else None
+        ) or SimpleNamespace(position="", rank="", full_name="")
 
-    header = _get_header(payload, db)
     holidays = {h.date for h in db.query(Holiday).all()}
     calc = _calc_for(payload, holidays)
     try:
-        return render_document(payload, header, calc, holidays)
+        return render_document(payload, header, calc, holidays, validate=strict)
     except TemplateNotAvailableError as exc:
         raise HTTPException(409, str(exc)) from exc
     except TemplateError as exc:
@@ -144,13 +153,28 @@ def preview_document(payload: DocumentGenerateRequest, db: Session = Depends(get
             message=f"Шаблон {spec.template_name} ещё не загружен",
         )
     try:
-        content, filename = _render(payload, db)
+        content, filename = _render(payload, db, strict=False)
     except HTTPException as exc:
         return DocumentPreviewResponse(available=False, message=str(exc.detail))
     return DocumentPreviewResponse(
         available=True,
         filename=filename,
         paragraphs=extract_paragraphs(content),
+    )
+
+
+@router.post("/preview-file")
+def preview_document_file(payload: DocumentGenerateRequest, db: Session = Depends(get_db)):
+    """Готовый .docx для визуального предпросмотра (без строгой валидации).
+
+    Фронт рендерит этот файл через docx-preview, поэтому сохраняются
+    выравнивание, шрифты и отступы бланка.
+    """
+    content, filename = _render(payload, db, strict=False)
+    return Response(
+        content,
+        media_type=DOCX_MIME,
+        headers={"Content-Disposition": f"inline; filename=\"{filename}\""},
     )
 
 

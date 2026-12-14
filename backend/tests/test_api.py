@@ -103,6 +103,37 @@ def test_preview_returns_rendered_text(client, header_id):
     assert "«20» марта 2027 г." in text
 
 
+def test_preview_tolerates_empty_form(client):
+    """Живой предпросмотр рендерит шаблон, даже если поля ещё не заполнены."""
+    response = client.post(
+        "/api/preview",
+        json={
+            "document_type": "raport_main",
+            "user_type": "employee",
+            "full_name": "",
+            "header_id": None,
+        },
+    )
+    assert response.status_code == 200, response.text
+    preview = response.json()
+    assert preview["available"] is True
+    assert preview["paragraphs"]
+
+
+def test_preview_file_returns_docx(client):
+    response = client.post(
+        "/api/preview-file",
+        json={"document_type": "raport_main", "user_type": "employee"},
+    )
+    assert response.status_code == 200, response.text
+    assert response.content[:2] == b"PK"
+
+
+def test_generate_still_requires_full_name(client, header_id):
+    response = client.post("/api/generate", json=_base(header_id, full_name=""))
+    assert response.status_code == 400, response.text
+
+
 def test_bundle_returns_zip(client, header_id):
     documents = [
         _base(header_id),

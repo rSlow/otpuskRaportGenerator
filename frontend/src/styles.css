@@ -533,6 +533,34 @@ a {
   gap: 8px;
 }
 
+.docx-caption {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.docx-host--hidden {
+  display: none;
+}
+
+/* Рендер .docx через docx-preview: убираем серый фон обёртки */
+.docx-host .docx-wrapper {
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.docx-host .docx-wrapper > .docx-page {
+  margin: 0 auto 16px;
+  background: #fff;
+  box-shadow: 0 2px 14px rgba(15, 35, 60, 0.14);
+}
+
+.docx-host .docx-wrapper > .docx-page:last-child {
+  margin-bottom: 0;
+}
+
 .preview-scroll {
   flex: 1;
   overflow: auto;

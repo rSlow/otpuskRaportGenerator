@@ -72,6 +72,7 @@ npm run dev
 | POST | `/api/generate` | сгенерировать один `.docx` |
 | POST | `/api/generate-bundle` | все документы одним zip |
 | POST | `/api/preview` | текст сгенерированного `.docx` |
+| POST | `/api/preview-file` | готовый `.docx` для визуального предпросмотра |
 | GET/POST/PUT/DELETE | `/api/admin/headers` | шапки (basic auth) |
 | GET/POST/DELETE | `/api/admin/holidays` | праздники (basic auth) |
 

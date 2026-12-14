@@ -70,6 +70,7 @@ export const api = {
     request('/calculate', { method: 'POST', body: JSON.stringify(payload) }),
   preview: (payload) =>
     request('/preview', { method: 'POST', body: JSON.stringify(payload) }),
+  previewFile: (payload) => download('/preview-file', payload, 'preview.docx'),
   generate: (payload) => download('/generate', payload, 'document.docx'),
   generateBundle: (payload) => download('/generate-bundle', payload, 'otpusk_documents.zip'),
 

@@ -14,7 +14,7 @@ from jinja2 import ChainableUndefined, Environment
 
 from ..schemas import DocumentGenerateRequest, VacationCalcResponse
 from .context import build_context
-from .registry import DocumentSpec, validate_payload
+from .registry import DocumentSpec, get_spec, validate_payload
 
 DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 ZIP_MIME = "application/zip"
@@ -81,9 +81,13 @@ def render_document(
     header: object,
     calc: VacationCalcResponse | None = None,
     holidays: set[date] | None = None,
+    validate: bool = True,
 ) -> tuple[bytes, str]:
-    """Отрендерить один .docx. Возвращает (содержимое, имя файла)."""
-    spec = validate_payload(payload)
+    """Отрендерить один .docx. Возвращает (содержимое, имя файла).
+
+    :param validate: False — для живого предпросмотра: рендерим даже с пустыми полями
+    """
+    spec = validate_payload(payload) if validate else get_spec(payload.document_type)
     if not spec.template_available:
         raise TemplateNotAvailableError(spec)
 
